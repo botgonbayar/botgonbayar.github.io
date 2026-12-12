@@ -1,0 +1,118 @@
+/* Keep each writeup's own code, figures, navigation, light and dark themes. */
+:root {
+  --accent: #a1b3ff;
+  --accent-strong: #afbdfb;
+}
+html[data-theme='light'] {
+  --bg: #faf9f3;
+  --text: #293448;
+  --heading: #161e2e;
+  --text-dim: #4e5969;
+  --text-faint: #596374;
+  --accent: #243fce;
+  --accent-strong: #1939bf;
+  --border: #c9ccc9;
+}
+html[data-theme='light'] body.bg-faceted {
+  background: var(--bg) !important;
+  color: var(--text);
+}
+body header:is(.topbar, .article-topbar) {
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0;
+  margin: 0 auto 35px;
+  width: min(1140px, 90%);
+  max-width: 100%;
+  min-height: 80px;
+  flex-wrap: wrap;
+}
+body .container header.article-topbar {
+  width: 100%;
+  padding-top: 0;
+  min-height: 60px;
+}
+body header:is(.topbar, .article-topbar) .brand code {
+  font:
+    700 27px Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: -0.1em;
+  color: var(--accent);
+  background: none;
+  padding: 0;
+  border: 0;
+}
+body header .brand span {
+  display: none;
+}
+body header:is(.topbar, .article-topbar) nav {
+  gap: 24px;
+  display: flex;
+  align-items: center;
+}
+body header:is(.topbar, .article-topbar) nav a {
+  font:
+    15px 'Helvetica Neue',
+    Arial,
+    sans-serif;
+  color: var(--text);
+  background: none;
+  padding: 10px 0;
+}
+body header:is(.topbar, .article-topbar) nav a:is(.active, :hover) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+body .article-header h1 {
+  font:
+    400 clamp(36px, 5vw, 60px) / 1.07 'Iowan Old Style',
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.043em;
+  text-wrap: balance;
+  color: var(--heading);
+}
+body .article-header {
+  overflow-wrap: anywhere;
+}
+body :is(.grid, .wrap, article, .prose) {
+  min-width: 0;
+}
+body .article-header :is(.pub-date, .article-meta) {
+  color: var(--accent);
+}
+@media (max-width: 620px) {
+  body header:is(.topbar, .article-topbar) nav {
+    gap: 13px;
+  }
+  body header:is(.topbar, .article-topbar) .brand code {
+    font-size: 20px;
+  }
+  body header:is(.topbar, .article-topbar) nav a {
+    font-size: 13px;
+  }
+  body header:is(.topbar, .article-topbar) {
+    margin-bottom: 24px;
+    gap: 8px;
+    min-height: 62px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+@media (max-width: 740px) {
+  body header:is(.topbar, .article-topbar) {
+    flex-direction: row;
+    align-items: center;
+  }
+  body header:is(.topbar, .article-topbar) nav {
+    width: auto;
+  }
+}

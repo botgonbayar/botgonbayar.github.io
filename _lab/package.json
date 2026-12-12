@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.19.2",
+    "@types/three": "^0.180.0",
+    "esbuild": "^0.25.11",
+    "three": "^0.180.0",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "tsc && node build.mjs",
+    "test": "node test.mjs"
+  }
+}

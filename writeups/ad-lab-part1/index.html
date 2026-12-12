@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Building an Active Directory Home Lab - Part 1 | Bat Otgonbayar</title>
-    <base href="https://botgonbayar.github.io/">
+    <link rel="canonical" href="https://botgonbayar.github.io/writeups/ad-lab-part1/">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script>
 /* Set theme before paint to avoid a flash. */
@@ -749,14 +749,15 @@ footer {
 }
 
 </style>
+<link rel="stylesheet" href="/assets/reading.css">
 </head>
 <body class="bg-faceted">
     <div class="container">
         <header class="article-topbar">
-            <a class="brand" href="/"><code>./bɑːt</code><span>Bat Otgonbayar</span></a>
+            <a class="brand" aria-label="Bat Otgonbayar home" href="/"><code>./bɑːt</code><span>Bat Otgonbayar</span></a>
             <nav aria-label="Site">
                 <a href="/">Home</a>
-                <a class="active" href="/writeups/">Writeups</a>
+                <a class="active" aria-current="page" href="/writeups/">Writeups</a>
                 <a href="/about/">About</a>
                 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
                     <svg class="icon-moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
@@ -1098,7 +1099,7 @@ footer {
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script>
-        hljs.highlightAll();
+        if (window.hljs) hljs.highlightAll();
 
         // Lightbox functionality
         const lightbox = document.getElementById('lightbox');

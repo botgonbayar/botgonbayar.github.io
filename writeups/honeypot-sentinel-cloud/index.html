@@ -424,7 +424,7 @@
    Use on Sentinel + AD lab articles.
    Paste this at the VERY BOTTOM of the existing <style> block.
    Add bg-faceted to the body:
-     <body class="bg-faceted">
+     <body class="reader">
    ========================================================== */
 
 body.bg-honeycomb,
@@ -890,7 +890,7 @@ body {
 </style>
 <link rel="stylesheet" href="/assets/reading.css">
 </head>
-<body class="bg-faceted">
+<body class="reader">
 <a class="skip-link" href="#prose">Skip to article</a>
 <div class="progress" id="progress"></div>
 
@@ -907,30 +907,21 @@ body {
   </nav>
 </header>
 
-<div class="wrap">
+<main class="wrap">
 
-  <div class="article-header">
-    <div class="pub-date">June 2026 · ~12 min read · Part 1 of 2 · Blue Team / Cloud Security</div>
-    <h1>Building a Cloud SIEM Honeypot, Part 1: Watching the Internet Find a Windows VM</h1>
-    <p class="subtitle">
-      I put a deliberately exposed Windows box on the public internet, wired it into Microsoft Sentinel, and recorded
-      what showed up. Part 1 is the build, the self-generated telemetry, the detections, and what 26,000 real
-      authentication attempts actually looked like. Part 2 adds the AI triage layer.
-    </p>
-  </div>
-
+  <section class="cover" id="start">
+   <div class="summary">
+   <a class="shelf" href="/writeups/">← Writeups</a>
+   <div class="edition">No. 03 &nbsp; / &nbsp; Microsoft Sentinel / KQL</div>
+   <h1>Watching the internet find a Windows VM</h1><p>One address accounted for 75.7% of failed logons. I followed the evidence through Microsoft Sentinel to understand what those failures actually meant.</p>
+   <div class="credit"><a href="/about/">Bat Otgonbayar</a> &nbsp; / &nbsp; June 2026 · Part 1</div>
+   </div>
+   <div class="plate signal" role="presentation"></div>
+ </section>
   <div class="grid">
 
     <!-- ================= ARTICLE ================= -->
     <article>
-      <div class="author">
-        <div class="avatar">BO</div>
-        <div class="who">
-          <div class="name">Bat Otgonbayar</div>
-          <div class="role">Systems &amp; Security · <a href="https://linkedin.com/in/botgonbayar" target="_blank" rel="noopener">LinkedIn</a></div>
-        </div>
-      </div>
-
       <details class="toc-mobile">
         <summary>On this page</summary>
         <ul>
@@ -2070,8 +2061,7 @@ SecurityEvent
     </aside>
 
   </div><!-- /grid -->
-</div><!-- /wrap -->
-
+</main>
 <footer class="site-foot">
   <span>Bat Otgonbayar</span><span>·</span><span>© 2026</span>
 </footer>
@@ -2121,46 +2111,6 @@ SecurityEvent
     });
   })();
 
-  // reading progress (rAF-throttled, passive)
-  var bar = document.getElementById('progress');
-  var ticking = false;
-  window.addEventListener('scroll', function(){
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function(){
-      var h = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
-      ticking = false;
-    });
-  }, { passive: true });
-
-  // active TOC highlight (scroll-spy: highlight the last heading scrolled past)
-  var links = Array.prototype.slice.call(document.querySelectorAll('#toc-list a'));
-  var heads = links
-    .map(function(a){ return document.querySelector(a.getAttribute('href')); })
-    .filter(Boolean);
-
-  function syncToc(){
-    var marker = window.scrollY + 120;           // 120px below the top edge
-    var currentId = heads.length ? heads[0].id : null;
-    for (var i = 0; i < heads.length; i++){
-      if (heads[i].offsetTop <= marker) currentId = heads[i].id;
-      else break;
-    }
-    links.forEach(function(a){
-      a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
-    });
-  }
-
-  var tocTicking = false;
-  window.addEventListener('scroll', function(){
-    if (tocTicking) return;
-    tocTicking = true;
-    requestAnimationFrame(function(){ syncToc(); tocTicking = false; });
-  }, { passive: true });
-  window.addEventListener('resize', syncToc, { passive: true });
-  syncToc();
-
   // auto-hide a placeholder once its figure contains real media (img, video, or iframe)
   document.querySelectorAll('figure.shot').forEach(function(fig){
     var media = fig.querySelector('img, video, iframe');
@@ -2200,5 +2150,6 @@ SecurityEvent
     if (heroVid) { heroVid.removeAttribute('autoplay'); heroVid.pause(); }
   }
 </script>
+<script src="/assets/reader.js"></script>
 </body>
 </html>

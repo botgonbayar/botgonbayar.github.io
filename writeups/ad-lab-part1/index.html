@@ -751,9 +751,9 @@ footer {
 </style>
 <link rel="stylesheet" href="/assets/reading.css">
 </head>
-<body class="bg-faceted">
-    <div class="container">
-        <header class="article-topbar">
+<body class="reader">
+    <div class="progress" id="progress"></div>
+        <a class="skip-link" href="#prose">Skip to article</a><header class="article-topbar">
             <a class="brand" aria-label="Bat Otgonbayar home" href="/"><code>./bɑːt</code><span>Bat Otgonbayar</span></a>
             <nav aria-label="Site">
                 <a href="/">Home</a>
@@ -766,23 +766,15 @@ footer {
             </nav>
         </header>
 
-        <article>
-            <div class="article-header">
-                <div class="article-meta">
-                    <span>January 2025</span>
-                    <span>•</span>
-                    <span>12 min read</span>
-                </div>
-                <h1>Building an Active Directory Home Lab: Part 1 — Installation & Setup</h1>
-                <div class="article-tags">
-                    <span class="tag">Active Directory</span>
-                    <span class="tag">VMware</span>
-                    <span class="tag">Windows Server</span>
-                    <span class="tag">Home Lab</span>
-                </div>
-            </div>
-
-            <div class="article-content">
+<main class="wrap"><section class="cover" id="start">
+   <div class="summary">
+   <a class="shelf" href="/writeups/">← Writeups</a>
+   <div class="edition">No. 01 &nbsp; / &nbsp; Secora / Active Directory</div>
+   <h1>Building a domain from scratch</h1><p>Before I could test a single access rule, Secora needed a directory. I built the first domain controller with Windows Server 2025 and VMware Workstation Pro.</p>
+   <div class="credit"><a href="/about/">Bat Otgonbayar</a> &nbsp; / &nbsp; January 2025 · Part 1</div>
+   </div>
+   <div class="plate directory" role="presentation"></div>
+ </section><div class="grid"><article><details class="toc-mobile"><summary>On this page</summary><ul><li><a href="#requirements">What you’ll need</a></li><li><a href="#windows-server">Install Windows Server</a></li><li><a href="#setup">Initial configuration</a></li><li><a href="#ad-ds">Install AD DS</a></li><li><a href="#results">Results</a></li><li><a href="#next">Next steps</a></li><li><a href="#feedback">Feedback</a></li></ul></details><div id="prose" class="article-content">
                 <img src="/images/writeups/ad-lab-part1/1.png" alt="Anticipated Project Diagram">
                 <p>When I first started diving into cybersecurity, especially the world of Identity and Access Management (IAM), I figured out right away that Active Directory (AD) isn't going anywhere.</p>
 
@@ -796,7 +788,7 @@ footer {
                     <p><strong>Lab Scenario:</strong> To make this lab more realistic, I created a fictional company called <strong>Secora</strong>, a cybersecurity startup that's building out its internal IT infrastructure from scratch. You are the system administrator tasked with building out the AD environment for Secora.</p>
                 </div>
 
-                <h2>What You'll Need</h2>
+                <h2 id="requirements">What You'll Need</h2>
 
                 <div class="requirements-grid">
                     <div class="req-card">
@@ -818,7 +810,7 @@ footer {
                     </div>
                 </div>
 
-                <h2>Step-by-Step: Install Windows Server 2025 in VMware</h2>
+                <h2 id="windows-server">Step-by-Step: Install Windows Server 2025 in VMware</h2>
 
                 <h3>Step 1: Create a New Virtual Machine</h3>
 
@@ -934,7 +926,7 @@ footer {
                 <p>The VM will restart. Log in with the password you just created.</p>
                 <div class="article-content">
                     <img src="/images/writeups/ad-lab-part1/20.png">
-                <h2>Initial Configuration</h2>
+                <h2 id="setup">Initial Configuration</h2>
                     
                 <h3>Step 4: Set a Static IP Address</h3>
                 <div class="article-content">
@@ -974,7 +966,7 @@ footer {
                     <li>Click <strong>Next</strong> → <strong>Restart</strong> when prompted</li>
                 </ol>
 
-                <h2>Installing Active Directory Domain Services</h2>
+                <h2 id="ad-ds">Installing Active Directory Domain Services</h2>
 
                 <h3>Step 6: Install the Active Directory Tools</h3>
 
@@ -1041,7 +1033,7 @@ footer {
 
                 <p>The server will restart automatically. Log in as <code>SECORA\Administrator</code>.</p>
 
-                <h2>What We've Accomplished</h2>
+                <h2 id="results">What We've Accomplished</h2>
 
                 <ul>
                     <li>Fully installed Windows Server 2025 VM</li>
@@ -1051,7 +1043,7 @@ footer {
                     <li>Promoted server to Domain Controller</li>
                 </ul>
 
-                <h2>Coming in Part 2: OUs, Users, Groups & GPOs</h2>
+                <h2 id="next">Coming in Part 2: OUs, Users, Groups & GPOs</h2>
 
                 <p>In the next part of this lab series, we'll:</p>
 
@@ -1068,27 +1060,26 @@ footer {
                     <p><strong>Part 2 is available:</strong> <a href="https://medium.com/@botgonbayar/building-secoras-user-base-creating-30-users-ous-and-security-groups-b4a22e2f1d73">Part 2 — Active Directory Structure Foundation</a></p>
                 </div>
 
-                <h2>Questions or Feedback?</h2>
+                <h2 id="feedback">Questions or Feedback?</h2>
 
                 <p>Feel free to connect with me on <a href="https://linkedin.com/in/botgonbayar" target="_blank">LinkedIn</a> or reach out via <a href="mailto:batotgonbayar@proton.me">email</a>. I'd love to hear about your home lab journey!</p>
             </div>
 
             <nav class="article-nav">
-                <a href="/" class="nav-link">
-                    <span class="nav-label">← HOME</span>
-                    <span class="nav-title">Back to Portfolio</span>
+                <a href="/writeups/" class="nav-link">
+                    <span class="nav-label">← ARCHIVE</span>
+                    <span class="nav-title">All writeups</span>
                 </a>
                 <a href="https://medium.com/@botgonbayar/building-secoras-user-base-creating-30-users-ous-and-security-groups-b4a22e2f1d73" class="nav-link" style="text-align: right;">
                     <span class="nav-label">NEXT →</span>
                     <span class="nav-title">Part 2: AD Structure Foundation</span>
                 </a>
             </nav>
-        </article>
+        </article><aside class="toc" aria-label="Table of contents"><div class="toc-label">On this page</div><ul><li><a href="#requirements">What you’ll need</a></li><li><a href="#windows-server">Install Windows Server</a></li><li><a href="#setup">Initial configuration</a></li><li><a href="#ad-ds">Install AD DS</a></li><li><a href="#results">Results</a></li><li><a href="#next">Next steps</a></li><li><a href="#feedback">Feedback</a></li></ul></aside></div></main>
 
-        <footer>
+        <footer class="site-foot">
             <p>&copy; 2025 Bat Otgonbayar. All rights reserved.</p>
         </footer>
-    </div>
 
     <!-- Lightbox -->
     <div class="lightbox" id="lightbox">
@@ -1161,5 +1152,6 @@ footer {
   });
 })();
 </script>
+<script src="/assets/reader.js"></script>
 </body>
 </html>

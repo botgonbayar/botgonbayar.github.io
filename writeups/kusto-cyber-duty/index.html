@@ -1116,7 +1116,7 @@
 <link rel="stylesheet" href="/assets/reading.css">
 </head>
 
-<body class="bg-faceted">
+<body class="reader">
 <a class="skip-link" href="#prose">Skip to article</a>
 <div class="progress" id="progress"></div>
 
@@ -1133,26 +1133,19 @@
   </nav>
 </header>
 
-<div class="wrap">
-  <div class="article-header">
-    <div class="pub-date">Completed · 10 cases · KQL / Azure Data Explorer / Threat Hunting Practice</div>
-    <h1>KQL Investigation Challenge: Completing Kusto Detective Agency’s Call of the Cyber Duty</h1>
-    <p class="subtitle">
-      A spoiler-free portfolio writeup documenting how I completed all 10 cases in Kusto Detective Agency's Call of the Cyber Duty challenge, earned the full badge set, and strengthened my KQL investigation workflow.
-    </p>
-  </div>
-
+<main class="wrap">
+  <section class="cover" id="start">
+   <div class="summary">
+   <a class="shelf" href="/writeups/">← Writeups</a>
+   <div class="edition">No. 02 &nbsp; / &nbsp; Kusto Detective Agency / KQL</div>
+   <h1>Call of the Cyber Duty</h1><p>Ten cases, one investigation workflow. Here’s how I used KQL to follow the evidence without giving away the solutions.</p>
+   <div class="credit"><a href="/about/">Bat Otgonbayar</a> &nbsp; / &nbsp; June 2025 · 10 cases</div>
+   </div>
+   <div class="plate cases" role="presentation"></div>
+ </section>
   <div class="grid">
     <!-- ================= ARTICLE ================= -->
     <article>
-      <div class="author">
-        <div class="avatar">BO</div>
-        <div class="who">
-          <div class="name">Bat Otgonbayar</div>
-          <div class="role">Systems &amp; Security · <a href="https://linkedin.com/in/botgonbayar" target="_blank" rel="noopener">LinkedIn</a></div>
-        </div>
-      </div>
-
       <details class="toc-mobile">
         <summary>On this page</summary>
         <ul>
@@ -1625,8 +1618,7 @@
       </ul>
     </aside>
   </div>
-</div>
-
+</main>
 <footer class="site-foot">
   <span>© 2026 Bat Otgonbayar</span>
   <span>·</span>
@@ -1670,51 +1662,6 @@
     }
 
     syncThemeColor();
-  })();
-
-  // Reading progress
-  (function(){
-    const progress = document.getElementById('progress');
-    if(!progress) return;
-
-    function updateProgress(){
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-      progress.style.width = pct + '%';
-    }
-
-    window.addEventListener('scroll', updateProgress, {passive:true});
-    window.addEventListener('resize', updateProgress);
-    updateProgress();
-  })();
-
-  // Active TOC highlighting
-  (function(){
-    const links = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
-    const headings = links
-      .map(link => document.querySelector(link.getAttribute('href')))
-      .filter(Boolean);
-
-    if(!headings.length) return;
-
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter(entry => entry.isIntersecting)
-        .sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-      if(!visible) return;
-
-      const id = visible.target.id;
-      links.forEach(link => {
-        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
-      });
-    }, {
-      rootMargin: '-18% 0px -70% 0px',
-      threshold: [0, 0.25, 0.5, 1]
-    });
-
-    headings.forEach(h => observer.observe(h));
   })();
 
   // Copy buttons for code blocks
@@ -1791,5 +1738,6 @@
     lbImg.addEventListener('click', () => dialog.close());
   })();
 </script>
+<script src="/assets/reader.js"></script>
 </body>
 </html>

@@ -14,6 +14,8 @@
     />
     <link rel="canonical" href="https://botgonbayar.github.io/" />
     <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="stylesheet" href="/assets/cyberfeed.css" />
+    <script src="/assets/cyberfeed.js" defer></script>
     <noscript
       ><style>
         .lab-cover {
@@ -139,6 +141,23 @@
           </div>
           <span aria-hidden="true">↗</span></a
         >
+        <article class="featured" id="cyberfeed" aria-labelledby="cf-title">
+          <div>
+            <div class="eyebrow">Live project &nbsp; / &nbsp; Threat intelligence</div>
+            <h3 id="cf-title">CyberFeed</h3>
+            <p>I built a dashboard to follow the products I work with across 111 security feeds. I can check an identity advisory, compare coverage and go straight to the original source.</p>
+            <span class="meta">React · Node.js · PostgreSQL · Heroku</span>
+            <div class="links">
+              <a class="primary" href="https://www.cyberfeed.tech/" target="_blank" rel="noreferrer">Launch CyberFeed <span>↗</span></a>
+              <a class="textlink" href="/writeups/cyberfeed/">Read the case study →</a>
+            </div>
+          </div>
+          <div id="cf-feed" role="region" aria-label="Latest CyberFeed headlines">
+            <div><span class="eyebrow">From the feed</span><span data-status>Preview</span></div>
+            <p data-counts>111 public feeds across advisories, research and news</p>
+            <div data-stories><p>Open CyberFeed to browse the latest reports, or read about how the collector works.</p></div>
+          </div>
+        </article>
         <div class="end"><a class="textlink" href="/writeups/">Browse all writeups →</a></div>
       </section>
       <section id="experience" class="block">

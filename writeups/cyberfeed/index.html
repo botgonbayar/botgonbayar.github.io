@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building CyberFeed across 111 public feeds | Bat Otgonbayar</title>
+<meta name="description" content="How Bat Otgonbayar built a security dashboard, separated feed health from publication dates and checked 134 records against CISA, Microsoft and AWS.">
+<meta property="og:title" content="CyberFeed — What does live mean across 111 feeds?">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://botgonbayar.github.io/writeups/cyberfeed/">
+<link rel="icon" href="/assets/bat.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/cyberfeed.css">
+<script src="/assets/reader.js" defer></script>
+</head>
+<body id="start">
+<div class="cf-progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+<a class="mark" href="/" aria-label="Bat Otgonbayar home">./bɑːt</a>
+<nav aria-label="Primary">
+<a href="/#work">Work</a><a href="/writeups/">Writeups</a><a href="/about/">About</a><a class="email" href="mailto:batotgonbayar@proton.me">Email me ↗</a>
+</nav></header>
+<main class="wrap interior" id="main">
+<div class="reading-head">
+<div class="eyebrow">Bat Otgonbayar / Live project · Dec 2026</div>
+<h1>CyberFeed<span class="accent">.</span></h1>
+<p>A feed can respond in milliseconds when its newest story is months old. Building a dashboard across 111 security feeds taught me to track two timestamps.</p>
+<div class="links"><a class="primary" href="https://www.cyberfeed.tech/" target="_blank" rel="noreferrer">Launch CyberFeed <span>↗</span></a><a class="textlink" href="/#cyberfeed">Back to selected work</a></div>
+</div>
+<div class="cf-layout">
+<aside class="toc" aria-label="Chapters"><div class="eyebrow">In this writeup</div>
+<a href="#question">01 / The question</a><a href="#pipeline">02 / The pipeline</a><a href="#checks">03 / Checking the data</a><a href="#try">04 / Try it</a>
+</aside>
+<details class="toc-mobile"><summary>In this writeup</summary>
+<a href="#question">01 / The question</a><a href="#pipeline">02 / The pipeline</a><a href="#checks">03 / Checking the data</a><a href="#try">04 / Try it</a></details>
+<article>
+<section id="question"><h2>Which report should I open first?</h2>
+<p>When I see a headline about an identity provider, my first question is whether it affects a product I use. The headline might say “Microsoft.” The original advisory might name one specific version of a server component. That difference changes what I check next.</p>
+<p>I built CyberFeed to put the original advisory, technical analysis and news coverage within reach of a single search. The reader can see who published each report and follow the link back to the evidence.</p></section>
+<section id="pipeline"><h2>From a feed to a browser</h2>
+<p>One Node.js process on Heroku checks 30 core feeds every two minutes. Other news feeds run every six minutes, and other research and advisory feeds run every twelve. A publisher decides when an item appears.</p>
+<div class="cf-pipeline">
+<div><small>01 / COLLECT</small>RSS, Atom &amp; JSON</div><div><small>02 / NORMALIZE</small>Node.js</div>
+<div><small>03 / ARCHIVE</small>PostgreSQL</div><div><small>04 / DISPLAY</small>React + server-sent events</div>
+</div>
+<p>I normalize dates, remove common tracking parameters and use URLs and normalized titles to catch duplicates. If a request fails, the last successful response stays available. When the refresh finishes, a server-sent event tells open dashboards to fetch the new results.</p>
+<p>During a December check, one feed responded successfully even though its latest item was dated April. That’s why the source directory shows the last successful check alongside the latest publication. I flag feeds with no new item for 30 days as quiet. An advisory channel may simply have nothing new to report.</p></section>
+<section id="checks"><h2>Checking 134 records</h2>
+<p>On December 12, 2026, I compared the titles, URLs and publication dates on the dashboard with three original feeds. For CISA’s Known Exploited Vulnerabilities catalog, I also compared CVE IDs, required actions and due dates.</p>
+<div id="cf-sample">
+<a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV ↗<span>50 / 50 matched</span></a>
+<a href="https://msrc.microsoft.com/update-guide/">Microsoft MSRC ↗<span>54 / 54 matched</span></a>
+<a href="https://aws.amazon.com/security/security-bulletins/">AWS Security Bulletins ↗<span>30 / 30 matched</span></a>
+</div>
+<p>The comparison showed that the selected records reached the dashboard intact. Both sides used the same parser, so a shared parsing mistake could go undetected. Readers still need to confirm the underlying claims and check affected versions.</p></section>
+<section id="try"><h2>Try a one-minute review</h2>
+<p>Open <strong>Explore → Exploited CVEs</strong> and choose a recent entry. Read the required action, follow the link to CISA, then search the CVE in the live feed. Which reports add evidence, and which repeat the advisory?</p>
+<p>For a more personal view, add a product under <strong>Watchlist → Technology inventory</strong>. Matching happens in the browser. A mention is a lead to investigate, and only a version check can tell you whether the advisory applies.</p>
+<div class="links"><a class="textlink" href="https://www.cyberfeed.tech/#weekly">Weekly digest ↗</a><a class="textlink" href="https://www.cyberfeed.tech/#methodology">Methodology ↗</a></div></section>
+</article></div></main>
+<footer class="wrap"><div class="bottom"><span>© 2026 Bat Otgonbayar · Denver, CO</span><a href="#start">Back to top ↑</a></div></footer>
+</body></html>

@@ -123,34 +123,63 @@
   }
 }
 
+#themeToggle:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+#themeToggle:hover {
+  border-color: currentColor;
+}
+#themeToggle[aria-pressed='true'] .moon,
+#themeToggle[aria-pressed='false'] .sun {
+  display: none;
+}
+@media (max-width: 540px) {
+  header nav {
+    gap: 11px;
+  }
+  #themeToggle:not([hidden]) {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 360px) {
+  header nav {
+    gap: 8px;
+  }
+  header .mark::before {
+    margin-right: 3px;
+  }
+}
+
 /* Use the reader's dark palette outside the self-contained Secora lab. */
-@media (prefers-color-scheme: dark) {
-  html.portfolio {
-    background: #0a0e17;
-  }
-  header,
-  .intro,
-  .block,
-  footer {
-    --ink: #fafafa;
-    --quiet: #b6bfce;
-    --blue: #a1b3ff;
-    --paper: #0a0e17;
-    --line: #394252;
-    color: var(--ink);
-  }
-  :is(.intro, .block) .primary:not(:hover) {
-    background: #243fce;
-  }
-  .featured figure,
-  #cf-feed {
-    background: #131d34;
-    border-color: #39496a;
-  }
-  #cf-feed [data-stories] a {
-    border-color: var(--line);
-  }
-  #cf-feed [data-live='true'] {
-    color: #73dfb6;
-  }
+html.portfolio[data-theme='dark'] {
+  background: #0a0e17;
+}
+[data-theme='dark'] :is(header, .intro, .block, footer) {
+  --ink: #fafafa;
+  --quiet: #b6bfce;
+  --blue: #a1b3ff;
+  --paper: #0a0e17;
+  --line: #394252;
+  color: var(--ink);
+}
+[data-theme='dark'] :is(.intro, .block) .primary:not(:hover) {
+  background: #243fce;
+}
+[data-theme='dark'] .featured figure,
+[data-theme='dark'] #cf-feed {
+  background: #131d34;
+  border-color: #39496a;
+}
+[data-theme='dark'] #cf-feed [data-stories] a {
+  border-color: var(--line);
+}
+[data-theme='dark'] #cf-feed [data-live='true'] {
+  color: #73dfb6;
 }

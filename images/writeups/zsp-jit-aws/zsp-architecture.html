@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fig. 01 · AWS ZSP JIT Control Plane (us-east-2)</title>
+<style>
+  :root{
+    --bg:#0c121e;
+    --panel:#111827;
+    --card:#131b2b;
+    --card-border:#233046;
+    --zone:#0f1624;
+    --zone-border:#1e293b;
+    --ink:#e5ecf6;
+    --muted:#8b9bb4;
+    --dim:#64748b;
+    --blue:#3b82f6;
+    --blue-bg:#111f38;
+    --blue-border:#2a5dc2;
+    --red:#ef4444;
+    --red-bg:#24141c;
+    --red-border:#8c2d38;
+    --amber:#d98a2b;
+    --amber-bg:#221c13;
+    --amber-border:#8f5e1e;
+    --slate:#64748b;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:transparent;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;}
+
+  .stage{
+    background:var(--bg);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    overflow:hidden;
+  }
+
+  /* Header / Phase Tabs */
+  .toolbar{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+    padding:18px 22px;
+    border-bottom:1px solid var(--zone-border);
+    background:linear-gradient(180deg,#11192a 0%,#0d1422 100%);
+  }
+  .title-wrap{display:flex;align-items:center;gap:14px;}
+  .cloud-badge{
+    width:38px;height:38px;border-radius:8px;
+    background:#141e30;border:1px solid #26354e;
+    display:grid;place-items:center;color:#93a8c7;flex:none;
+  }
+  .toolbar-title{
+    font:700 14px/1.35 var(--mono);
+    letter-spacing:.05em;
+    color:#f1f5fb;
+  }
+  .toolbar-sub{
+    display:block;font:600 12.5px/1.3 var(--mono);
+    color:#cbd5e1;letter-spacing:.04em;
+  }
+
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;}
+  .tabs button{
+    background:#131c2c;
+    color:#9fb0c9;
+    border:1px solid #28364e;
+    padding:7px 13px;
+    border-radius:6px;
+    font:500 12.5px/1.2 var(--sans);
+    cursor:pointer;
+    transition:all .16s ease;
+  }
+  .tabs button:hover{color:#fff;border-color:#4b6287;background:#19253a;}
+  .tabs button.active{
+    color:#fff;
+    background:#182b4d;
+    border-color:#3b82f6;
+    box-shadow:0 0 0 1px rgba(59,130,246,.35),0 0 14px rgba(59,130,246,.22);
+  }
+  .tabs button[data-mode="tamper"].active{
+    background:#2f171f;border-color:#ef4444;
+    box-shadow:0 0 0 1px rgba(239,68,68,.35),0 0 14px rgba(239,68,68,.22);
+  }
+  .tabs button[data-mode="revoke"].active{
+    background:#2c2113;border-color:#d98a2b;
+    box-shadow:0 0 0 1px rgba(217,138,43,.35),0 0 14px rgba(217,138,43,.22);
+  }
+
+  /* Diagram canvas */
+  .canvas-wrap{padding:14px 14px 8px;}
+  svg{display:block;width:100%;height:auto;}
+  svg text{font-family:var(--sans);fill:var(--ink);}
+  .mono{font-family:var(--mono);}
+  .muted{fill:var(--muted);}
+
+  .flow{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .22s ease;}
+  .flow-elev{stroke:#3b82f6;}
+  .flow-elev-pulse{
+    fill:none;stroke:#93c5fd;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:6 18;opacity:.85;transition:opacity .22s ease;
+  }
+  .flow-tamper{stroke:#ef4444;stroke-dasharray:5 5;}
+  .flow-revoke{stroke:#d98a2b;stroke-dasharray:6 5;}
+  .flow-sweep{stroke:#64748b;stroke-dasharray:4 5;}
+
+  @media (prefers-reduced-motion: no-preference){
+    .flow-elev-pulse{animation:flowMove 1.4s linear infinite;}
+    .flow-tamper{animation:dash 1s linear infinite;}
+    .flow-revoke{animation:dash 1.3s linear infinite;}
+    .flow-sweep{animation:dash 1.7s linear infinite;}
+    @keyframes flowMove{from{stroke-dashoffset:24;}to{stroke-dashoffset:0;}}
+    @keyframes dash{from{stroke-dashoffset:22;}to{stroke-dashoffset:0;}}
+  }
+
+  .node{transition:opacity .22s ease;}
+  .dimmed{opacity:.16 !important;}
+
+  /* Sequence Walkthrough */
+  .walkthrough{
+    border-top:1px solid var(--zone-border);
+    padding:20px 22px 18px;
+    background:#0d1320;
+  }
+  .wt-head{
+    font:700 12px/1.3 var(--mono);
+    letter-spacing:.08em;
+    color:#cbd5e1;
+    margin-bottom:14px;
+    text-transform:uppercase;
+  }
+  .legend{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 12px;
+    list-style:none;
+  }
+  .legend li{
+    display:flex;align-items:flex-start;gap:12px;
+    background:#111826;
+    border:1px solid #202c40;
+    border-radius:7px;
+    padding:12px 14px;
+    font-size:13px;color:#d6dfed;line-height:1.45;
+    transition:opacity .22s ease,border-color .18s ease,background .18s ease;
+    cursor:pointer;
+  }
+  .legend li:hover{border-color:#344868;background:#151f31;}
+  .legend li.wide{grid-column:1 / -1;}
+  .legend code{
+    font:500 12px var(--mono);color:#e2e8f0;
+  }
+  .legend .num{
+    flex:none;width:24px;height:24px;border-radius:50%;
+    display:grid;place-items:center;
+    font:700 11.5px/1 var(--mono);color:#fff;margin-top:1px;
+  }
+
+  /* Footer legend bar */
+  .subbar{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    padding:14px 20px 16px;
+    border-top:1px solid var(--zone-border);
+    background:#0b101b;
+    font:500 12px/1.4 var(--sans);color:var(--muted);
+  }
+  .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;}
+  .pill{display:inline-flex;align-items:center;gap:7px;color:#cbd5e1;}
+  .sw{width:10px;height:10px;border-radius:3px;}
+  .subbar-hint{font-size:11.5px;color:#73849e;}
+
+  @media (max-width:740px){
+    .legend{grid-template-columns:1fr;}
+    .toolbar{padding:14px 16px;}
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="toolbar">
+    <div class="title-wrap">
+      <div class="cloud-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+      </div>
+      <div>
+        <div class="toolbar-title">FIG. 01 &middot; AWS ZSP JIT CONTROL PLANE</div>
+        <span class="toolbar-sub">(US-EAST-2)</span>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Filter diagram flows">
+      <button class="active" data-mode="all" type="button">All flows</button>
+      <button data-mode="elevate" type="button">1. Elevate</button>
+      <button data-mode="tamper" type="button">2. Tamper blocked</button>
+      <button data-mode="revoke" type="button">3. Revoke &amp; kill</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <svg viewBox="0 0 1120 492" role="img" aria-label="Interactive AWS ZSP JIT Control Plane architecture in us-east-2">
+      <defs>
+        <marker id="ar-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3b82f6"/></marker>
+        <marker id="ar-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ef4444"/></marker>
+        <marker id="ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d98a2b"/></marker>
+        <marker id="ar-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+      </defs>
+
+      <!-- Left Zone: Request & OIDC Gate -->
+      <rect x="8" y="8" width="236" height="476" rx="8" fill="#0f1624" stroke="#1f2c40" stroke-width="1.2"/>
+      <text x="24" y="34" font-size="10.5" font-weight="600" class="mono muted" letter-spacing=".8">REQUEST &amp; OIDC GATE</text>
+
+      <!-- Engineer -->
+      <g class="node grp-elevate">
+        <rect x="24" y="54" width="204" height="90" rx="7" fill="#131c2c" stroke="#26354d" stroke-width="1.2"/>
+        <circle cx="42" cy="76" r="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+        <path d="M36 86 C36 82 48 82 48 86" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+        <text x="56" y="81" font-size="13.5" font-weight="600">Engineer (Requester)</text>
+        <text x="38" y="103" font-size="11.5" class="muted">Ticket ID + TTL (&le; 60 min)</text>
+        <rect x="38" y="114" width="132" height="20" rx="4" fill="#1b263b"/>
+        <text x="45" y="128" font-size="10.5" class="mono" fill="#a8bbd6">0 hrs standing admin</text>
+      </g>
+
+      <!-- GitHub Actions + OIDC -->
+      <g class="node grp-elevate">
+        <rect x="24" y="182" width="204" height="106" rx="7" fill="#131c2c" stroke="#26354d" stroke-width="1.2"/>
+        <circle cx="44" cy="205" r="7.5" fill="#e2e8f0"/>
+        <path d="M41.5 210 C40 210 39.5 209 39.5 209 M42.5 212 v-2.2 c0-.7.3-1.1.7-1.4 -1.8-.2-3.3-.9-3.3-3.2 0-.7.2-1.3.7-1.8 -.1-.2-.3-.9.1-1.8 0 0 .6-.2 1.8.7 .5-.1 1.1-.2 1.7-.2s1.2.1 1.7.2c1.2-.9 1.8-.7 1.8-.7.4.9.2 1.6.1 1.8.5.5.7 1.1.7 1.8 0 2.3-1.5 3-3.3 3.2.4.3.7.9.7 1.8v2" fill="none" stroke="#0c121e" stroke-width="1.1"/>
+        <text x="58" y="210" font-size="13" font-weight="600">GitHub Actions + OIDC</text>
+        <text x="38" y="232" font-size="11.5" class="muted">Peer approver gate (SoD L1)</text>
+        <text x="38" y="252" font-size="10.5" class="mono" fill="#9fb0c9">0 static AWS access keys</text>
+        <text x="38" y="271" font-size="10.5" class="mono" fill="#7c90ad">zsp-github-jit-trigger-role</text>
+      </g>
+
+      <!-- Microsoft Sentinel KQL -->
+      <g class="node grp-tamper grp-revoke">
+        <rect x="24" y="366" width="204" height="102" rx="7" fill="#131c2c" stroke="#26354d" stroke-width="1.2"/>
+        <rect x="36" y="381" width="16" height="16" rx="3" fill="#2563eb"/>
+        <path d="M44 384 l4.5 2 v3.5 c0 2.5-2 4.3-4.5 5 -2.5-.7-4.5-2.5-4.5-5 V386 z" fill="#ffffff"/>
+        <text x="59" y="394" font-size="13" font-weight="600">Microsoft Sentinel KQL</text>
+        <text x="38" y="415" font-size="11.5" class="muted">Out of band AssumeRole rule</text>
+        <text x="38" y="436" font-size="10.5" class="mono" fill="#9fb0c9">CloudTrail IAM (us-east-1)</text>
+        <text x="38" y="454" font-size="10.5" class="mono" fill="#7c90ad">Correlates vs elevate window</text>
+      </g>
+
+      <!-- Right Zone: AWS Account -->
+      <rect x="266" y="8" width="846" height="476" rx="8" fill="#0f1624" stroke="#1f2c40" stroke-width="1.2"/>
+      <text x="284" y="34" font-size="10.5" font-weight="600" class="mono muted" letter-spacing=".8">AWS ACCOUNT &middot; US-EAST-2 (32 TERRAFORM RESOURCES &middot; $0.00 LAB)</text>
+
+      <!-- Lambda: zsp-jit-elevate -->
+      <g class="node grp-elevate">
+        <rect x="286" y="54" width="242" height="118" rx="7" fill="#111f38" stroke="#2b60c2" stroke-width="1.4"/>
+        <rect x="302" y="69" width="18" height="18" rx="3" fill="#ea7a17"/>
+        <text x="311" y="82.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">&lambda;</text>
+        <text x="328" y="83" font-size="13.5" font-weight="600">Lambda: zsp-jit-elevate</text>
+        <text x="302" y="103" font-size="11.5" class="muted">Python 3.12 arm64 &middot; SoD Layer 2</text>
+        <text x="302" y="124" font-size="11" class="mono" fill="#cbd5e1">requester == approver &rarr; 403</text>
+        <text x="302" y="142" font-size="11" class="mono" fill="#93c5fd">Principal: root + ArnLike</text>
+        <text x="302" y="160" font-size="10.5" class="mono muted">Path safe STS trust builder</text>
+      </g>
+
+      <!-- IAM: zsp-jit-elevated-role -->
+      <g class="node grp-elevate grp-tamper grp-revoke">
+        <rect x="596" y="54" width="262" height="148" rx="7" fill="#131c2c" stroke="#2a3a54" stroke-width="1.2"/>
+        <rect x="612" y="68" width="18" height="18" rx="3" fill="#dc2626"/>
+        <rect x="616" y="73" width="10" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="1.3"/>
+        <text x="637" y="82" font-size="13.5" font-weight="600">IAM: zsp-jit-elevated-role</text>
+        <text x="612" y="101" font-size="11.5" class="muted">Default trust: explicit Deny all</text>
+        <rect x="612" y="112" width="230" height="42" rx="5" fill="#24151e" stroke="#8c2d38" stroke-width="1"/>
+        <text x="624" y="130" font-size="11.5" font-weight="600" fill="#fca5a5">ZSP-Permission-Boundary</text>
+        <text x="624" y="146" font-size="10.5" class="mono" fill="#cbd5e1">Deny iam:*, cloudtrail:Stop*</text>
+        <rect x="612" y="162" width="230" height="28" rx="5" fill="#162033" stroke="#2c3e5a" stroke-width="1"/>
+        <text x="624" y="180" font-size="11" class="mono" fill="#cbd5e1">AWSRevokeOlderSessions</text>
+      </g>
+
+      <!-- Tamper Attempt -->
+      <g class="node grp-tamper">
+        <rect x="904" y="66" width="188" height="106" rx="7" fill="#24141c" stroke="#8c2d38" stroke-width="1.3"/>
+        <path d="M924 83 l7 12 h-14 z" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linejoin="round"/>
+        <text x="938" y="94" font-size="13" font-weight="600" fill="#fca5a5">Tamper Attempt</text>
+        <text x="918" y="115" font-size="10.5" class="mono" fill="#d6dfed">DeleteRolePermissions</text>
+        <text x="918" y="130" font-size="10.5" class="mono" fill="#d6dfed">Boundary (live STS)</text>
+        <text x="918" y="156" font-size="11" font-weight="700" class="mono" fill="#f87171">BLOCKED &middot; AccessDenied</text>
+      </g>
+
+      <!-- DynamoDB Audit Ledger -->
+      <g class="node grp-elevate grp-revoke">
+        <rect x="286" y="236" width="242" height="104" rx="7" fill="#131c2c" stroke="#26354d" stroke-width="1.2"/>
+        <rect x="302" y="251" width="18" height="18" rx="3" fill="#2563eb"/>
+        <ellipse cx="311" cy="256.5" rx="5" ry="2" fill="none" stroke="#fff" stroke-width="1.2"/>
+        <path d="M306 256.5 v7 c0 1.2 2.2 2 5 2 s5-.8 5-2 v-7" fill="none" stroke="#fff" stroke-width="1.2"/>
+        <text x="328" y="265" font-size="13.5" font-weight="600">DynamoDB Audit Ledger</text>
+        <text x="302" y="285" font-size="11" class="muted">zsp_jit_audit_ledger (1/1 RCU/WCU)</text>
+        <rect x="302" y="294" width="124" height="20" rx="4" fill="#19253a"/>
+        <text x="309" y="308" font-size="10.5" class="mono" fill="#93c5fd">ACTIVE &rarr; REVOKED</text>
+        <text x="302" y="330" font-size="10.5" class="mono muted">GSI: status-expires_at-index</text>
+      </g>
+
+      <!-- EventBridge Scheduler -->
+      <g class="node grp-elevate grp-revoke">
+        <rect x="596" y="236" width="262" height="104" rx="7" fill="#131c2c" stroke="#26354d" stroke-width="1.2"/>
+        <rect x="612" y="251" width="18" height="18" rx="3" fill="#db2777"/>
+        <circle cx="621" cy="260" r="4.5" fill="none" stroke="#fff" stroke-width="1.3"/>
+        <path d="M621 257.5 v2.8 l2 1.2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+        <text x="637" y="265" font-size="13.5" font-weight="600">EventBridge Scheduler</text>
+        <text x="612" y="285" font-size="11.5" class="muted">Single run schedule at(expires_at)</text>
+        <text x="612" y="306" font-size="10.5" class="mono" fill="#cbd5e1">Group: zsp-jit-revocations</text>
+        <text x="612" y="325" font-size="10.5" class="mono muted">Deleted after revoke (0 left)</text>
+      </g>
+
+      <!-- Lambda: zsp-jit-sweeper -->
+      <g class="node grp-revoke">
+        <rect x="286" y="376" width="242" height="92" rx="7" fill="#131c2c" stroke="#26354d" stroke-width="1.2"/>
+        <rect x="302" y="391" width="18" height="18" rx="3" fill="#ea7a17"/>
+        <text x="311" y="404.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">&lambda;</text>
+        <text x="328" y="405" font-size="13.5" font-weight="600">Lambda: zsp-jit-sweeper</text>
+        <text x="302" y="426" font-size="11.5" class="muted">15 min failsafe reconciliation</text>
+        <text x="302" y="448" font-size="11" class="mono" fill="#9fb0c9">Catches missed expirations</text>
+      </g>
+
+      <!-- Lambda: zsp-jit-revoke -->
+      <g class="node grp-revoke">
+        <rect x="596" y="376" width="262" height="92" rx="7" fill="#221c13" stroke="#8f5e1e" stroke-width="1.4"/>
+        <rect x="612" y="391" width="18" height="18" rx="3" fill="#ea7a17"/>
+        <text x="621" y="404.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">&lambda;</text>
+        <text x="637" y="405" font-size="13.5" font-weight="600">Lambda: zsp-jit-revoke</text>
+        <text x="612" y="426" font-size="11.5" class="muted">Relocks trust + kills live STS tokens</text>
+        <text x="612" y="448" font-size="11" class="mono" fill="#f6c177">384 to 527 ms &middot; 95 MB RAM</text>
+      </g>
+
+      <!-- Old STS Replay -->
+      <g class="node grp-revoke">
+        <rect x="904" y="376" width="188" height="92" rx="7" fill="#24141c" stroke="#8c2d38" stroke-width="1.3"/>
+        <path d="M924 393 l7 12 h-14 z" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>
+        <text x="938" y="404" font-size="13" font-weight="600" fill="#fde68a">Old STS Replay</text>
+        <text x="918" y="425" font-size="10.5" class="mono" fill="#d6dfed">ec2:DescribeRegions</text>
+        <text x="918" y="449" font-size="11.5" font-weight="700" fill="#f87171">Explicit Deny (Killed)</text>
+      </g>
+
+      <!-- ANIMATED FLOW LINES -->
+      <!-- Step 1: Engineer -> GitHub -->
+      <path class="flow flow-elev grp-elevate" d="M126 144 L126 178" marker-end="url(#ar-blue)"/>
+      <path class="flow-elev-pulse grp-elevate" d="M126 144 L126 174"/>
+
+      <!-- Step 2: GitHub -> Elevate Lambda -->
+      <path class="flow flow-elev grp-elevate" d="M228 235 L254 235 L254 113 L282 113" marker-end="url(#ar-blue)"/>
+      <path class="flow-elev-pulse grp-elevate" d="M228 235 L254 235 L254 113 L278 113"/>
+
+      <!-- Step 3: Elevate -> IAM Role -->
+      <path class="flow flow-elev grp-elevate" d="M528 113 L592 113" marker-end="url(#ar-blue)"/>
+      <path class="flow-elev-pulse grp-elevate" d="M528 113 L588 113"/>
+
+      <!-- Step 4a: Elevate -> DynamoDB -->
+      <path class="flow flow-elev grp-elevate" d="M407 172 L407 232" marker-end="url(#ar-blue)"/>
+      <path class="flow-elev-pulse grp-elevate" d="M407 172 L407 228"/>
+
+      <!-- Step 4b: Elevate -> EventBridge Scheduler -->
+      <path class="flow flow-elev grp-elevate" d="M480 172 L480 206 L727 206 L727 232" marker-end="url(#ar-blue)"/>
+      <path class="flow-elev-pulse grp-elevate" d="M480 172 L480 206 L727 206 L727 228"/>
+
+      <!-- Step 5: Tamper -> IAM Boundary -->
+      <path class="flow flow-tamper grp-tamper" d="M904 128 L862 128" marker-end="url(#ar-red)"/>
+
+      <!-- Step 6a: EventBridge -> Revoke Lambda -->
+      <path class="flow flow-revoke grp-revoke" d="M727 340 L727 372" marker-end="url(#ar-amber)"/>
+
+      <!-- Step 6b: Revoke -> IAM Role (AWSRevokeOlderSessions) -->
+      <path class="flow flow-revoke grp-revoke" d="M858 422 L882 422 L882 176 L862 176" marker-end="url(#ar-amber)"/>
+
+      <!-- Step 6c: Old STS Replay -> Revoke -->
+      <path class="flow flow-revoke grp-revoke" d="M904 422 L862 422" marker-end="url(#ar-amber)"/>
+
+      <!-- Step 6d: Revoke -> DynamoDB -->
+      <path class="flow flow-sweep grp-revoke" d="M596 404 L560 404 L560 288 L532 288" marker-end="url(#ar-slate)"/>
+
+      <!-- Step 7a: Sweeper -> DynamoDB -->
+      <path class="flow flow-sweep grp-revoke" d="M407 376 L407 344" marker-end="url(#ar-slate)"/>
+
+      <!-- Step 7b: Sweeper -> Revoke -->
+      <path class="flow flow-sweep grp-revoke" d="M528 428 L592 428" marker-end="url(#ar-slate)"/>
+
+      <!-- Numbered Badges -->
+      <g class="node grp-elevate">
+        <circle cx="126" cy="161" r="10.5" fill="#3b82f6"/><text x="126" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">1</text>
+        <circle cx="254" cy="172" r="10.5" fill="#3b82f6"/><text x="254" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">2</text>
+        <circle cx="562" cy="113" r="10.5" fill="#3b82f6"/><text x="562" y="117" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">3</text>
+        <circle cx="407" cy="202" r="10.5" fill="#3b82f6"/><text x="407" y="206" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">4</text>
+      </g>
+      <g class="node grp-tamper">
+        <circle cx="882" cy="128" r="10.5" fill="#ef4444"/><text x="882" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">5</text>
+      </g>
+      <g class="node grp-revoke">
+        <circle cx="727" cy="356" r="10.5" fill="#d98a2b"/><text x="727" y="360" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">6</text>
+        <circle cx="562" cy="428" r="10.5" fill="#475569"/><text x="562" y="432" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">7</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="walkthrough">
+    <div class="wt-head">Sequence walkthrough (1 &ndash; 7)</div>
+    <ol class="legend" id="legend">
+      <li data-grp="elevate"><span class="num" style="background:#3b82f6">1</span><span>Engineer submits ticket + TTL (&le; 60m); peer approves in GitHub Environment.</span></li>
+      <li data-grp="elevate"><span class="num" style="background:#3b82f6">2</span><span>GitHub OIDC assumes <code>zsp-github-jit-trigger-role</code> (0 static keys) and calls <code>zsp-jit-elevate</code>.</span></li>
+      <li data-grp="elevate"><span class="num" style="background:#3b82f6">3</span><span>Lambda enforces Layer 2 SoD (<code>403</code> on self-approval) and opens trust via account root + path-safe <code>ArnLike</code>.</span></li>
+      <li data-grp="elevate"><span class="num" style="background:#3b82f6">4</span><span>Grant writes to DynamoDB (<code>ACTIVE</code>) and registers a one-time EventBridge schedule for <code>expires_at</code>.</span></li>
+      <li data-grp="tamper"><span class="num" style="background:#ef4444">5</span><span>During the session, <code>ZSP-Permission-Boundary</code> blocks IAM, CloudTrail, and DynamoDB tampering live.</span></li>
+      <li data-grp="revoke"><span class="num" style="background:#d98a2b">6</span><span>At expiration, EventBridge fires <code>zsp-jit-revoke</code> (527 ms): trust relocks, <code>AWSRevokeOlderSessions</code> kills live STS tokens, schedule deletes.</span></li>
+      <li class="wide" data-grp="revoke"><span class="num" style="background:#475569">7</span><span>Every 15 minutes, <code>zsp-jit-sweeper</code> scans the DynamoDB GSI for expired <code>ACTIVE</code> grants as a fail-safe backstop (384 ms).</span></li>
+    </ol>
+  </div>
+
+  <div class="subbar">
+    <div class="pills">
+      <span class="pill"><span class="sw" style="background:#3b82f6"></span>Elevation</span>
+      <span class="pill"><span class="sw" style="background:#ef4444"></span>Boundary deny</span>
+      <span class="pill"><span class="sw" style="background:#d98a2b"></span>Auto-revoke &amp; STS kill</span>
+      <span class="pill"><span class="sw" style="background:#475569"></span>Fail-safe sweeper</span>
+    </div>
+    <span class="subbar-hint">Use the phase tabs above (or click any step card) to isolate each path</span>
+  </div>
+</div>
+
+<script>
+  (function(){
+    var buttons = document.querySelectorAll('.tabs button');
+    var allGroups = document.querySelectorAll('[class*="grp-"]');
+    var legendItems = document.querySelectorAll('#legend li');
+    var currentMode = 'all';
+
+    function setMode(mode){
+      currentMode = mode;
+      buttons.forEach(function(b){ b.classList.toggle('active', b.dataset.mode === mode); });
+      if (mode === 'all') {
+        allGroups.forEach(function(el){ el.classList.remove('dimmed'); });
+        legendItems.forEach(function(li){ li.style.opacity = '1'; });
+        return;
+      }
+      var target = 'grp-' + mode;
+      allGroups.forEach(function(el){
+        el.classList.toggle('dimmed', !el.classList.contains(target));
+      });
+      legendItems.forEach(function(li){
+        li.style.opacity = (li.dataset.grp === mode) ? '1' : '0.24';
+      });
+    }
+
+    buttons.forEach(function(btn){
+      btn.addEventListener('click', function(){ setMode(btn.dataset.mode); });
+    });
+
+    legendItems.forEach(function(li){
+      li.addEventListener('click', function(){
+        var grp = li.dataset.grp;
+        setMode(currentMode === grp ? 'all' : grp);
+      });
+    });
+
+    function postHeight(){
+      var h = document.getElementById('stage').getBoundingClientRect().height;
+      parent.postMessage({ type: 'zsp-embed-height', height: Math.ceil(h) + 4 }, '*');
+    }
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+    if (window.ResizeObserver) new ResizeObserver(postHeight).observe(document.getElementById('stage'));
+  })();
+</script>
+</body>
+</html>

@@ -1,265 +1,239 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Building an AWS Zero-Standing-Privileges (ZSP) JIT Access Engine | Bat Otgonbayar</title>
-<meta name="description" content="How I designed, deployed, broke, fixed, and verified a serverless AWS Just-in-Time privileged access engine across 32 Terraform resources at $0.00/month — complete with dual-layer Separation of Duties, anti-tamper permission boundaries, and active STS token revocation.">
+<title>Trying to Kill Standing AWS Admin Access | Bat Otgonbayar</title>
+<meta name="description" content="Lab notes from building, breaking, and fixing a 32-resource AWS Just-in-Time access engine at $0.00/month, covering dual-layer SoD, active STS token revocation, and two real IAM bugs.">
 <meta name="author" content="Bat Otgonbayar">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0a0e17">
-
-<meta property="og:type" content="article">
-<meta property="og:title" content="Building an AWS Zero-Standing-Privileges (ZSP) JIT Access Engine">
-<meta property="og:description" content="Eliminating standing AWS admin access with Terraform, Python 3.12 Lambdas, EventBridge Scheduler, anti-tamper permission boundaries, and active STS session invalidation.">
-<meta property="og:site_name" content="Bat Otgonbayar">
-
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="/assets/bat.svg">
 <script>
-(function(){try{var t=localStorage.getItem('theme');if(t==='light'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();
+(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();
 </script>
 <style>
   :root{
-    --bg:#0a0e17;
-    --surface:#111118;
-    --surface-2:#161b22;
-    --code-bg:#0d1117;
-    --text:#d4d4d8;
-    --text-dim:#a1a1aa;
-    --text-faint:#71717a;
-    --heading:#fafafa;
-    --border:#27272a;
-    --border-soft:#1c1c1f;
-    --accent:#a78bfa;
-    --accent-strong:#8b5cf6;
-    --teal:#5eead4;
-    --amber:#fbbf24;
-    --red:#f87171;
-    --inline-code:#5eead4;
-    --shadow:rgba(0,0,0,.4);
+    --bg:#0d111a;
+    --surface:#141a26;
+    --surface-2:#1a2232;
+    --code-bg:#111622;
+    --code-inline-bg:#1a2232;
+    --code-inline-ink:#d8e0ef;
+    --text:#ced6e4;
+    --text-dim:#95a1b5;
+    --text-faint:#768297;
+    --heading:#f4f6fa;
+    --border:#263042;
+    --border-soft:#1e2636;
+    --accent:#a1b3ff;
+    --accent-strong:#afbdfb;
+    --warn:#d99a38;
+    --danger:#e06c60;
+    --shadow:rgba(0,0,0,.28);
   }
   [data-theme="light"]{
-    --bg:#fbfbfc;
-    --surface:#f4f4f5;
-    --surface-2:#ececef;
-    --code-bg:#0d1117;
-    --text:#3f3f46;
-    --text-dim:#52525b;
-    --text-faint:#71717a;
-    --heading:#18181b;
-    --border:#e4e4e7;
-    --border-soft:#ececef;
-    --accent:#7c3aed;
-    --accent-strong:#6d28d9;
-    --teal:#0d9488;
-    --amber:#b45309;
-    --red:#dc2626;
-    --inline-code:#0f766e;
-    --shadow:rgba(0,0,0,.08);
+    --bg:#f7f8f6;
+    --surface:#ffffff;
+    --surface-2:#eff1f5;
+    --code-bg:#161e2e;
+    --code-inline-bg:#e9edf4;
+    --code-inline-ink:#1d283d;
+    --text:#2c3746;
+    --text-dim:#4e5969;
+    --text-faint:#657082;
+    --heading:#141c2a;
+    --border:#cfd4d8;
+    --border-soft:#e2e5e8;
+    --accent:#243fce;
+    --accent-strong:#1939bf;
+    --warn:#a86208;
+    --danger:#c83e2b;
+    --shadow:rgba(20,28,42,.08);
   }
 
   *{margin:0;padding:0;box-sizing:border-box;}
   html{scroll-behavior:smooth;}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Roboto','Oxygen','Ubuntu',sans-serif;
     background:var(--bg);
     color:var(--text);
-    line-height:1.8;
     -webkit-font-smoothing:antialiased;
-    transition:background .25s ease,color .25s ease;
   }
-
-  .progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:60;
-    background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .1s;}
-
-  .topbar,.wrap{
-    width:min(100% - 48px,980px);
-    margin-left:auto;margin-right:auto;
-  }
-  .topbar{
-    display:flex;align-items:center;justify-content:space-between;
-    gap:24px;padding:30px 0;border-bottom:1px solid var(--border);
-  }
-  .topbar a.brand{
-    display:inline-flex;align-items:baseline;gap:8px;
-    color:var(--heading);text-decoration:none;font-weight:800;
-    letter-spacing:-0.03em;font-size:15px;
-  }
-  .topbar a.brand code{
-    color:var(--accent);
-    font:700 14px/1 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
-  }
-  .topbar nav{display:flex;align-items:center;gap:18px;font-size:15px;}
-  .topbar nav a{color:var(--text-dim);text-decoration:none;font-weight:600;transition:color .2s;}
-  .topbar nav a:hover,.topbar nav a.active{color:var(--heading);}
-  .topbar nav a.active{color:var(--accent);}
 
   .theme-toggle{
-    margin-left:4px;width:34px;height:34px;border-radius:8px;
+    width:34px;height:34px;border-radius:4px;
     border:1px solid var(--border);background:transparent;color:var(--text-dim);
     cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
-    transition:all .2s;
   }
-  .theme-toggle:hover{color:var(--heading);border-color:var(--text-faint);}
-  .theme-toggle svg{width:17px;height:17px;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--heading);}
+  .theme-toggle svg{width:16px;height:16px;}
   .icon-sun{display:none;}
   [data-theme="light"] .icon-moon{display:none;}
   [data-theme="light"] .icon-sun{display:block;}
 
-  .wrap{padding-bottom:80px;}
-  .grid{
-    display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:48px;
-    align-items:start;margin-top:40px;
-  }
-  .toc{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 120px);overflow-y:auto;}
-  .toc .toc-label{
-    font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
-    color:var(--text-faint);margin-bottom:14px;
-  }
-  .toc ul{list-style:none;border-left:1px solid var(--border);}
-  .toc li a{
-    display:block;padding:5px 0 5px 16px;margin-left:-1px;
-    color:var(--text-faint);text-decoration:none;font-size:13.5px;line-height:1.4;
-    border-left:2px solid transparent;transition:color .2s,border-color .2s;
-  }
-  .toc li a:hover,.toc li a.active{color:var(--accent);}
-  .toc li a.active{border-left-color:var(--accent);}
-
-  .prose{font-size:17px;color:var(--text);max-width:760px;overflow-wrap:anywhere;}
-  .prose p{margin-bottom:22px;}
-  .prose h2{
-    font-size:28px;font-weight:700;color:var(--heading);letter-spacing:-.01em;
-    margin:56px 0 18px;scroll-margin-top:24px;
-  }
-  .prose h3{
-    font-size:21px;font-weight:600;color:var(--heading);
-    margin:36px 0 14px;scroll-margin-top:24px;
-  }
-  .prose h2 a.anchor,.prose h3 a.anchor{
-    color:var(--text-faint);text-decoration:none;opacity:0;margin-left:8px;font-weight:400;
-    transition:opacity .2s;
-  }
-  .prose h2:hover a.anchor,.prose h3:hover a.anchor{opacity:1;}
-  .prose a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 25%,transparent);transition:border-color .2s;}
-  .prose a:hover{border-bottom-color:var(--accent);}
+  /* Editorial prose styling */
+  .prose{color:var(--text);overflow-wrap:anywhere;}
+  .prose p{margin-bottom:24px;}
+  .prose .lede{font-size:20px;line-height:1.65;color:var(--heading);margin-bottom:26px;}
+  .prose h3{margin:42px 0 14px;color:var(--heading);scroll-margin-top:24px;}
+  .prose a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;}
+  .prose a:hover{color:var(--accent-strong);}
   .prose strong{color:var(--heading);font-weight:600;}
-  .prose ul,.prose ol{margin:18px 0 22px;padding-left:26px;}
-  .prose li{margin-bottom:9px;}
-  .prose ul li::marker,.prose ol li::marker{color:var(--text-faint);}
+  .prose ul,.prose ol{margin:20px 0 26px;padding-left:24px;}
+  .prose li{margin-bottom:10px;}
+  .prose li::marker{color:var(--text-faint);}
 
-  .lede{font-size:19px;line-height:1.7;color:var(--text-dim);}
-
+  /* Restrained inline code */
   .prose p code,.prose li code,.prose td code{
-    background:var(--surface-2);color:var(--inline-code);
-    padding:2px 7px;border-radius:5px;font-size:14px;font-weight:500;
-    font-family:'Monaco','Menlo','Consolas',monospace;border:1px solid var(--border);
+    font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace);
+    font-size:.86em;
+    background:var(--code-inline-bg);
+    color:var(--code-inline-ink);
+    padding:2px 6px;
+    border-radius:3px;
+    border:1px solid var(--border-soft);
   }
+
+  /* Code blocks */
   .prose pre{
-    background:var(--code-bg);border:1px solid var(--border);border-radius:8px;
-    margin:26px 0;overflow-x:auto;position:relative;
+    background:var(--code-bg);
+    border:1px solid var(--border);
+    border-radius:4px;
+    margin:32px 0 12px;
+    overflow-x:auto;
+    position:relative;
   }
   .prose pre code{
-    display:block;padding:20px;font-size:13px;line-height:1.65;
-    font-family:'Monaco','Menlo','Consolas',monospace;background:transparent!important;
-    color:#e6edf3;
+    display:block;
+    padding:18px 20px;
+    font:13.5px/1.65 var(--mono,ui-monospace,Menlo,Consolas,monospace);
+    color:#e6ebf5;
+    background:transparent;
+    border:0;
   }
-  .code-cap{font-size:12.5px;color:var(--text-faint);margin:-14px 0 26px;padding-left:2px;}
+  .code-cap{
+    font-size:13.5px;
+    color:var(--text-faint);
+    margin:0 0 32px;
+    line-height:1.5;
+  }
+  .copy-btn{
+    position:absolute;top:10px;right:10px;
+    font:500 12px/1 var(--mono,monospace);
+    color:#b9c4d8;background:#1f283a;border:1px solid #323f58;
+    padding:5px 9px;border-radius:3px;cursor:pointer;opacity:0;transition:opacity .15s;
+  }
+  .prose pre:hover .copy-btn,.copy-btn:focus-visible{opacity:1;}
+  .copy-btn:hover{color:#fff;border-color:#687ba0;}
 
-  .note{
-    border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);
-    padding:16px 20px;margin:26px 0;border-radius:0 6px 6px 0;font-size:16px;
+  /* Hairline Swiss stat strip */
+  .metrics{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    border-top:1px solid var(--heading);
+    border-bottom:1px solid var(--border);
+    margin:34px 0 42px;
   }
-  .note.warn{border-left-color:var(--amber);background:color-mix(in srgb,var(--amber) 8%,transparent);}
+  .metric{
+    padding:18px 14px;
+    border-right:1px solid var(--border-soft);
+  }
+  .metric:first-child{padding-left:0;}
+  .metric:last-child{border-right:0;}
+  .metric .num{
+    font:650 28px/1.1 var(--display,'Helvetica Neue',sans-serif);
+    letter-spacing:-.04em;
+    color:var(--heading);
+    font-variant-numeric:tabular-nums;
+  }
+  .metric .lbl{
+    font:500 11.5px/1.45 var(--mono,monospace);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--text-faint);
+    margin-top:6px;
+  }
+
+  /* Field-note callouts */
+  .note{
+    border-left:2px solid var(--accent);
+    padding:4px 0 4px 18px;
+    margin:34px 0;
+    color:var(--text-dim);
+    font-size:16.5px;
+  }
+  .note.warn{border-left-color:var(--warn);}
   .note p{margin-bottom:10px;}
   .note p:last-child{margin-bottom:0;}
 
-  .stat-grid{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:26px 0;
-  }
-  .stat-card{
-    background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
-    padding:18px 16px;
-  }
-  .stat-card .num{font-size:28px;font-weight:800;color:var(--heading);line-height:1.1;letter-spacing:-.02em;}
-  .stat-card .lbl{font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.4;}
-
-  figure.shot{margin:30px 0;}
+  /* Figures & Screenshot Placeholders */
+  figure.shot{margin:46px 0;}
   figure.shot img{
-    display:block;max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;
-    box-shadow:0 8px 32px var(--shadow);cursor:zoom-in;
+    display:block;max-width:100%;height:auto;
+    border:1px solid var(--border);border-radius:4px;
+    cursor:zoom-in;
   }
   figure.shot figcaption{
-    margin-top:12px;font-size:13.5px;color:var(--text-faint);line-height:1.5;text-align:center;
+    margin-top:12px;font-size:13.5px;color:var(--text-faint);line-height:1.55;
+  }
+  .shot-ph{
+    border:1.5px dashed var(--border);
+    border-radius:4px;
+    background:var(--surface);
+    min-height:148px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:6px;text-align:center;padding:30px 20px;
+  }
+  .shot-ph .ph-kicker{
+    font:600 11px/1.2 var(--mono,monospace);
+    letter-spacing:.08em;text-transform:uppercase;color:var(--accent);
+  }
+  .shot-ph .ph-label{font-size:14.5px;font-weight:600;color:var(--heading);}
+  .shot-ph .ph-hint{
+    font:12px/1.4 var(--mono,monospace);color:var(--text-faint);
   }
 
+  .arch-frame{
+    display:block;width:100%;height:860px;border:0;border-radius:10px;
+    background:transparent;
+  }
+
+  /* Clean editorial tables */
   .prose table{
-    width:100%;border-collapse:collapse;margin:26px 0;font-size:14.5px;display:block;overflow-x:auto;
+    width:100%;border-collapse:collapse;margin:34px 0;font-size:15px;
+    border-top:1px solid var(--heading);border-bottom:1px solid var(--border);
   }
   .prose thead th{
-    text-align:left;padding:10px 14px;background:var(--surface-2);color:var(--text-dim);
-    font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;
-    border-bottom:1px solid var(--border);white-space:nowrap;
+    text-align:left;padding:11px 12px 11px 0;
+    font:600 11.5px/1.3 var(--mono,monospace);text-transform:uppercase;letter-spacing:.05em;
+    color:var(--text-faint);border-bottom:1px solid var(--border);
   }
-  .prose tbody td{padding:11px 14px;border-bottom:1px solid var(--border-soft);vertical-align:top;}
-  .prose tbody tr:last-child td{border-bottom:none;}
-  .prose tbody td:first-child{color:var(--heading);font-weight:500;}
+  .prose tbody td{
+    padding:12px 12px 12px 0;border-bottom:1px solid var(--border-soft);vertical-align:top;
+  }
+  .prose tbody tr:last-child td{border-bottom:0;}
+  .prose tbody td:first-child{color:var(--heading);font-weight:600;}
 
-  .copy-btn{
-    position:absolute;top:10px;right:10px;
-    font:600 12px/1 -apple-system,'Segoe UI',sans-serif;
-    color:var(--text-dim);background:var(--surface-2);border:1px solid var(--border);
-    padding:6px 10px;border-radius:6px;cursor:pointer;opacity:0;transition:opacity .2s,color .2s;
+  .article-foot{
+    margin-top:64px;padding-top:24px;border-top:1px solid var(--border);
+    display:flex;justify-content:space-between;gap:16px;font-size:14.5px;
   }
-  .prose pre:hover .copy-btn,.copy-btn:focus-visible{opacity:1;}
-  .copy-btn:hover{color:var(--heading);}
-
-  .toc-mobile{display:none;margin:24px 0 26px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
-  .toc-mobile summary{
-    padding:12px 16px;cursor:pointer;font-size:13px;font-weight:700;
-    letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dim);list-style:none;
-  }
-  .toc-mobile summary::-webkit-details-marker{display:none;}
-  .toc-mobile ul{list-style:none;padding:0 16px 12px;}
-  .toc-mobile li a{display:block;padding:7px 0;color:var(--text-dim);text-decoration:none;font-size:14.5px;}
-
-  .article-foot{max-width:760px;margin-top:64px;padding-top:28px;border-top:1px solid var(--border);}
-  .foot-nav{display:flex;justify-content:space-between;gap:20px;font-size:14px;}
-  .foot-nav a{color:var(--accent);text-decoration:none;}
-  .foot-nav a:hover{text-decoration:underline;}
-  .site-foot{
-    text-align:center;color:var(--text-faint);font-size:13px;
-    padding:40px 24px;border-top:1px solid var(--border);margin-top:60px;
-    display:flex;gap:10px;justify-content:center;
-  }
+  .article-foot a{color:var(--accent);text-decoration:none;font-weight:500;}
+  .article-foot a:hover{text-decoration:underline;text-underline-offset:4px;}
 
   .lightbox{
     border:none;padding:0;background:transparent;max-width:none;max-height:none;
     width:100vw;height:100vh;display:none;align-items:center;justify-content:center;
-    flex-direction:column;gap:14px;outline:none;
+    flex-direction:column;gap:12px;outline:none;
   }
   .lightbox[open]{display:flex;}
-  .lightbox::backdrop{background:rgba(8,10,18,.82);backdrop-filter:blur(6px);}
-  .lightbox img{max-width:min(1400px,92vw);max-height:84vh;border-radius:10px;cursor:zoom-out;}
-  .lightbox .lb-caption{color:#c8cede;font-size:14.5px;text-align:center;max-width:70ch;padding:0 16px;}
-  .lightbox .lb-hint{color:#7e879c;font-size:12.5px;}
+  .lightbox::backdrop{background:rgba(10,14,23,.84);backdrop-filter:blur(5px);}
+  .lightbox img{max-width:min(1360px,92vw);max-height:84vh;border-radius:4px;cursor:zoom-out;}
+  .lightbox .lb-caption{color:#d8e0ef;font-size:14px;text-align:center;max-width:72ch;padding:0 16px;}
 
-  .skip-link{
-    position:absolute;left:-9999px;top:0;z-index:100;
-    background:var(--accent-strong);color:#fff;padding:10px 18px;border-radius:0 0 8px 0;
-    font-size:14px;font-weight:600;text-decoration:none;
-  }
-  .skip-link:focus{left:0;}
-
-  @media (max-width:980px){
-    .grid{display:block;}
-    .toc{display:none;}
-    .toc-mobile{display:block;}
-    .prose{max-width:none;}
-  }
-  @media (max-width:700px){
-    .topbar,.wrap{width:min(100% - 28px,980px);}
-    .topbar{flex-direction:column;align-items:flex-start;gap:16px;padding:20px 0;}
-    .stat-grid{grid-template-columns:1fr 1fr;}
+  @media (max-width:740px){
+    .metrics{grid-template-columns:1fr 1fr;}
+    .metric{border-right:0;border-bottom:1px solid var(--border-soft);padding:14px 0;}
+    .metric:nth-child(odd){padding-right:12px;}
   }
 </style>
 <link rel="stylesheet" href="/assets/reading.css">
@@ -274,7 +248,7 @@
     <a href="/">Home</a>
     <a class="active" aria-current="page" href="/writeups/">Writeups</a>
     <a href="/about/">About</a>
-    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
       <svg class="icon-moon" viewBox="0 0 20 20" fill="currentColor"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
       <svg class="icon-sun" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
     </button>
@@ -285,10 +259,10 @@
   <section class="cover" id="start">
     <div class="summary">
       <a class="shelf" href="/writeups/">← Writeups</a>
-      <div class="edition">No. 05 &nbsp; / &nbsp; AWS IAM · Terraform · PAM</div>
-      <h1>Eliminating standing AWS admin access with a serverless JIT engine</h1>
-      <p>I built, deployed, broke, and fixed a 32-resource Zero-Standing-Privileges (ZSP) access engine on AWS—proving dual-layer Separation of Duties, anti-tamper permission boundaries, and active STS session killing at $0.00/month.</p>
-      <div class="credit"><a href="/about/">Bat Otgonbayar</a> &nbsp; / &nbsp; December 2026 · <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
+      <div class="edition">No. 05 &nbsp; / &nbsp; AWS IAM &middot; Terraform &middot; Lab Notes</div>
+      <h1>Trying to kill standing AWS admin access</h1>
+      <p>I set out to build a $0.00 Just-in-Time access engine in AWS and test whether my own guardrails would actually hold. Two real IAM bugs slowed me down—and ended up teaching me more than the happy path ever would have.</p>
+      <div class="credit"><a href="/about/">Bat Otgonbayar</a> &nbsp; / &nbsp; December 2026 &middot; <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">Repository on GitHub ↗</a></div>
     </div>
     <div class="plate directory" role="presentation"></div>
   </section>
@@ -298,82 +272,182 @@
       <details class="toc-mobile">
         <summary>On this page</summary>
         <ul>
-          <li><a href="#why-zsp">Why Zero-Standing-Privileges</a></li>
-          <li><a href="#architecture">Architecture &amp; Guardrails</a></li>
-          <li><a href="#proof">Live Proof-of-Execution</a></li>
-          <li><a href="#rcas">What Broke &amp; How I Fixed It</a></li>
-          <li><a href="#detection-finops">Detection Engineering &amp; $0 FinOps</a></li>
+          <li><a href="#the-question">The question I wanted to test</a></li>
+          <li><a href="#the-setup">Mapping the control plane</a></li>
+          <li><a href="#break-one">First wall: aws login vs. Terraform</a></li>
+          <li><a href="#break-two">Second wall: STS strips role paths</a></li>
+          <li><a href="#testing-guardrails">Trying to break my own controls</a></li>
+          <li><a href="#tradeoffs">Trade-offs, compliance &amp; scaling up</a></li>
         </ul>
       </details>
 
       <div class="prose" id="prose">
         <p class="lede">
-          Standing administrative roles are the easiest mistake to leave behind in AWS and one of the hardest to defend in an incident. Even when MFA is enforced, a permanent admin role sits open <strong>24 hours a day</strong> waiting for a compromised session, a leaked CI/CD key, or an unreviewed change.
+          In almost every cloud account I’ve looked at, there’s an admin role sitting open 24 hours a day for engineers who maybe need it twice a week. Everyone agrees standing privilege is a bad idea. Far fewer people actually test what happens when you try to kill an active AWS STS session mid-flight.
         </p>
 
         <p>
-          I built the <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">AWS ZSP Just-in-Time (JIT) Access Engine</a> to replace standing privilege with time-bound, peer-approved elevation—deployed entirely in Terraform, tested adversarially against live AWS IAM, and torn down cleanly afterward to keep the lab at <strong>$0.00/month</strong>.
+          That’s what I wanted to experiment with here. I built a serverless Just-in-Time (JIT) access engine in Terraform, deployed it to <code>us-east-2</code>, tried to break my own controls from the CLI, and tore the whole thing down before it could cost me a penny. All of the Terraform, Python Lambdas, unit tests, and KQL detection logic live in <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener"><code>botgonbayar/zsp-jit-aws</code></a>.
         </p>
 
-        <div class="stat-grid">
-          <div class="stat-card"><div class="num">0 hrs</div><div class="lbl">standing admin window (60m max JIT)</div></div>
-          <div class="stat-card"><div class="num">32</div><div class="lbl">Terraform resources deployed in us-east-2</div></div>
-          <div class="stat-card"><div class="num">384–527 ms</div><div class="lbl">measured live revocation latency</div></div>
-          <div class="stat-card"><div class="num">$0.00</div><div class="lbl">steady-state lab cost (Always-Free tier)</div></div>
+        <div class="metrics" aria-label="Measured lab results">
+          <div class="metric"><div class="num">0 hrs</div><div class="lbl">Standing admin window</div></div>
+          <div class="metric"><div class="num">32</div><div class="lbl">Terraform resources</div></div>
+          <div class="metric"><div class="num">384–527ms</div><div class="lbl">Revoke Lambda latency</div></div>
+          <div class="metric"><div class="num">$0.00</div><div class="lbl">Lab spend (Always-Free)</div></div>
+        </div>
+
+        <h2 id="the-question">The question I wanted to test</h2>
+
+        <p>
+          Before writing any HCL, I dug through a handful of DIY JIT repos and noticed two shortcuts that kept showing up.
+        </p>
+
+        <p>
+          First, most of them only lock the trust policy when the timer runs out. That stops someone from calling <code>sts:AssumeRole</code> a second time, sure, but the temporary STS credentials already sitting in their shell stay valid until AWS expires them on its own. Second, they leave Separation of Duties inside the CI/CD UI. An approval button in GitHub Actions looks clean in a demo until someone invokes the elevation Lambda directly from the AWS CLI and passes their own identity as both requester and approver.
+        </p>
+
+        <p>
+          So I set four rules before opening my editor: zero standing trust on the elevated role, Separation of Duties enforced both in GitHub and inside the Lambda code itself, an IAM Permissions Boundary that blocks privilege-escalation tampering during a live session, and active STS token revocation via <code>AWSRevokeOlderSessions</code> backed by a 15-minute fail-safe sweeper.
+        </p>
+
+        <figure class="shot">
+          <img src="/images/writeups/zsp-jit-aws/zsp_scorecard.jpg" alt="AWS ZSP JIT Access Engine Security Posture and Telemetry Scorecard" loading="eager" decoding="async">
+          <figcaption>Standing-privilege and credential attack surface eliminated compared against a legacy standing-admin baseline, alongside live us-east-2 telemetry. Click to zoom.</figcaption>
+        </figure>
+
+        <h2 id="the-setup">Mapping the control plane</h2>
+
+        <p>
+          One trap I wanted to dodge early was wiring the whole system up to one overly broad automation role. If a single Lambda role can rewrite any IAM policy, edit DynamoDB, and manage EventBridge schedules, standing admin is still sitting right there under a different name.
+        </p>
+
+        <p>
+          As laid out in <strong>Fig. 01</strong> below, I split the moving parts across three small Python 3.12 <code>arm64</code> functions (<code>zsp-jit-elevate</code>, <code>zsp-jit-revoke</code>, <code>zsp-jit-sweeper</code>) and two GitHub OIDC roles (<code>zsp-github-terraform-role</code> and <code>zsp-github-jit-trigger-role</code>). Steps 1 through 4 handle peer-approved elevation, DynamoDB ledger logging, and scheduling a one-time expiration. Step 5 enforces the live permission boundary against tampering. Steps 6 and 7 cover scheduled revocation, active STS token invalidation, and the 15-minute sweeper backstop. Each execution role carries only its own narrow slice of permissions: the sweeper can read the DynamoDB GSI and invoke <code>zsp-jit-revoke</code> with no IAM write access, while <code>zsp-jit-revoke</code> can lock trust and attach <code>AWSRevokeOlderSessions</code> with no ability to grant access.
+        </p>
+
+        <figure class="shot">
+          <iframe class="arch-frame" id="archFrame" src="/images/writeups/zsp-jit-aws/zsp-architecture.html" title="Fig. 01: Interactive AWS ZSP JIT Control Plane architecture in us-east-2" loading="eager" scrolling="no"></iframe>
+          <figcaption><strong>Fig. 01.</strong> Interactive AWS ZSP JIT control plane and 7-step lifecycle in <code>us-east-2</code>. Use the phase tabs or click any step card to isolate each path.</figcaption>
+        </figure>
+
+        <p>
+          To keep the lab reproducible without paying for a NAT gateway or KMS-backed remote state, I kept Terraform state local (gitignored) and put DynamoDB in Always-Free <code>PROVISIONED</code> mode at <code>1</code> RCU and <code>1</code> WCU with PITR disabled. That gave me all 32 resources (OIDC provider, five scoped IAM roles, permission boundary, DynamoDB table + GSI, three Lambdas, EventBridge Scheduler group, SNS topic, and CloudWatch alarms) for $0.00.
+        </p>
+
+        <figure class="shot">
+          <div class="shot-ph">
+            <span class="ph-kicker">Screenshot placeholder 01</span>
+            <span class="ph-label">Terraform apply output (32 resources created in us-east-2)</span>
+            <span class="ph-hint">/images/writeups/zsp-jit-aws/01-terraform-apply.png</span>
+          </div>
+          <img src="/images/writeups/zsp-jit-aws/01-terraform-apply.png" alt="Terraform apply completing in us-east-2 with full outputs" loading="lazy" decoding="async">
+          <figcaption>Terminal capture of <code>terraform apply</code> and stack outputs in <code>us-east-2</code> (AWS Account ID redacted).</figcaption>
+        </figure>
+
+        <h2 id="break-one">First wall: <code>aws login</code> vs. Terraform</h2>
+
+        <p>
+          The first thing that broke came from refusing to mint static IAM access keys for my laptop. I authenticated my Mac Terminal with AWS’s browser-based <code>aws login</code>, verified <code>aws sts get-caller-identity</code> worked, and ran <code>terraform plan</code> expecting a clean wall of <code>+ create</code>. Instead, Terraform hung for a few seconds and died:
+        </p>
+
+        <pre><code>Error: No valid credential sources found
+  with provider["registry.terraform.io/hashicorp/aws"],
+  on providers.tf line 21</code></pre>
+        <p class="code-cap">hashicorp/aws v5.100.0 couldn’t read the login_session block and fell back to timing out on EC2 IMDS.</p>
+
+        <p>
+          My first instinct was to blame <code>AWS_PROFILE</code>. Checking how the provider parses <code>~/.aws/config</code> cleared it up quickly: browser-based <code>aws login</code> writes a <code>login_session</code> block, and native support for that didn’t land in the Terraform AWS provider until <code>v6.23.0</code>. My config was still pinned to <code>~&gt; 5.80</code>. Bumping <code>providers.tf</code> to <code>~&gt; 6.23</code> (which resolved <code>v6.75.0</code>) fixed it on the next run with zero static keys involved.
+        </p>
+
+        <figure class="shot">
+          <div class="shot-ph">
+            <span class="ph-kicker">Screenshot placeholder 02</span>
+            <span class="ph-label">Provider upgrade: v5.100.0 credential error vs. v6.75.0 clean plan</span>
+            <span class="ph-hint">/images/writeups/zsp-jit-aws/02-provider-upgrade.png</span>
+          </div>
+          <img src="/images/writeups/zsp-jit-aws/02-provider-upgrade.png" alt="Terraform init and plan succeeding after upgrading AWS provider to v6.75.0" loading="lazy" decoding="async">
+          <figcaption>Resolving <code>hashicorp/aws v6.75.0</code> so local <code>aws login</code> sessions authenticate and refresh state with zero static access keys (Account ID redacted).</figcaption>
+        </figure>
+
+        <h2 id="break-two">Second wall: STS strips role paths (and a scare in CloudTrail)</h2>
+
+        <p>
+          Once all 32 resources were up, my static checks passed on the first try. Then I triggered my first live 2-minute elevation and <code>zsp-jit-elevate</code> immediately failed on <code>UpdateAssumeRolePolicy</code>:
+        </p>
+
+        <pre><code>MalformedPolicyDocument: Invalid principal in policy:
+"AWS":"arn:aws:iam::&lt;AWS_ACCOUNT_ID&gt;:role/AccountFullAccessRole"</code></pre>
+        <p class="code-cap">The role existed—I was literally logged into it—so why was IAM calling it invalid?</p>
+
+        <p>
+          This is one of those AWS IAM quirks you only remember after it bites you. When you call <code>sts:GetCallerIdentity</code>, AWS returns an STS <code>assumed-role</code> ARN that <strong>strips out IAM path prefixes</strong> (like SSO or reserved service paths). My Lambda took that caller string and naively rewrote it into <code>arn:aws:iam::&lt;ID&gt;:role/AccountFullAccessRole</code>. Because the actual IAM role lived under a path prefix, IAM rejected the trust policy outright.
+        </p>
+
+        <p>
+          That failure also caught a nasty bug in my own bash test script. Because <code>sts:AssumeRole</code> failed and returned empty variables, the next line in my test harness silently fell back to my shell’s admin profile and actually ran <code>DeleteRolePermissionsBoundary</code> against the role. Seeing that event land in CloudTrail under my own admin session was a proper wake-up call.
+        </p>
+
+        <div class="note">
+          <p><strong>What I changed after seeing that in CloudTrail:</strong> I refactored <code>src/jit_elevate/handler.py</code> to delegate the trust policy principal to the account root (<code>arn:aws:iam::&lt;ID&gt;:root</code>) constrained by an <code>ArnLike</code> condition on <code>aws:PrincipalArn</code> matching both <code>role/&lt;name&gt;</code> and <code>role/*/&lt;name&gt;</code>. Then I hardened the test harness to abort immediately on empty STS credentials and added 5 offline <code>unittest</code> regression tests in <code>tests/test_handlers.py</code> so a path-prefixed role can’t break this again.</p>
         </div>
 
         <figure class="shot">
-          <img src="/images/writeups/zsp-jit-aws/zsp_v1_vs_v2_scorecard.png" alt="AWS ZSP JIT Access Engine Security Posture and Live Telemetry Scorecard" loading="eager" decoding="async">
-          <figcaption>Quantified standing-privilege reduction (baseline v1 vs. optimized v2) alongside measured live AWS telemetry from us-east-2.</figcaption>
+          <div class="shot-ph">
+            <span class="ph-kicker">Screenshot placeholder 03</span>
+            <span class="ph-label">CloudTrail event history (us-east-1) showing boundary restore &amp; trust updates</span>
+            <span class="ph-hint">/images/writeups/zsp-jit-aws/03-cloudtrail-audit.png</span>
+          </div>
+          <img src="/images/writeups/zsp-jit-aws/03-cloudtrail-audit.png" alt="CloudTrail IAM events showing PutRolePermissionsBoundary and UpdateAssumeRolePolicy" loading="lazy" decoding="async">
+          <figcaption>AWS CloudTrail global IAM trail (<code>us-east-1</code>, displayed in Mountain Time <code>UTC-7</code>) showing the Break #2 admin fallback (<code>06:04:51</code>), Terraform boundary restore (<code>06:11:01</code>), and the clean 2-minute elevation and <code>AWSRevokeOlderSessions</code> kill at <code>06:13:50</code> (matching <code>13:13:50Z</code> in the DynamoDB and Lambda logs below).</figcaption>
         </figure>
 
-        <h2 id="why-zsp">Why Zero-Standing-Privileges Matters<a href="#why-zsp" class="anchor">#</a></h2>
+        <h2 id="testing-guardrails">Trying to break my own controls</h2>
 
         <p>
-          A common shortcut in DIY JIT demos is to only edit an IAM role’s trust policy on expiration. That stops <em>new</em> <code>sts:AssumeRole</code> calls, but it leaves any already-issued STS session token valid until its original expiration. A second shortcut is relying solely on a CI/CD approval button for Separation of Duties (SoD), which disappears the moment someone invokes the Lambda directly.
-        </p>
-
-        <p>
-          I designed v2 around four non-negotiable PAM invariants:
-        </p>
-
-        <ul>
-          <li><strong>Dual-layer SoD:</strong> GitHub Actions Environment approval gates human requests, and <code>zsp-jit-elevate</code> independently rejects any payload where <code>requester_id == approver_id</code> with HTTP <code>403</code>.</li>
-          <li><strong>Anti-tamper Permission Boundary:</strong> The elevated role (<code>zsp-jit-elevated-role</code>) carries a managed boundary (<code>ZSP-Permission-Boundary</code>) that explicitly denies IAM mutations, boundary removal, CloudTrail tampering, and DynamoDB ledger deletion.</li>
-          <li><strong>Active STS Session Invalidation:</strong> On expiration, <code>zsp-jit-revoke</code> locks the trust policy to <code>Deny</code> <em>and</em> attaches an inline <code>AWSRevokeOlderSessions</code> policy conditioned on <code>aws:TokenIssueTime</code>—immediately killing in-flight STS tokens.</li>
-          <li><strong>Fail-Safe Reconciliation:</strong> Every one-time EventBridge schedule auto-deletes on revocation, and a 15-minute <code>zsp-jit-sweeper</code> Lambda queries a DynamoDB GSI (<code>status-expires_at-index</code>) to catch and revoke any expired <code>ACTIVE</code> grant that ever missed its trigger.</li>
-        </ul>
-
-        <h2 id="architecture">Architecture &amp; Guardrails<a href="#architecture" class="anchor">#</a></h2>
-
-        <p>
-          Rather than a single broad execution role, I split least-privilege IAM roles across three Python 3.12 <code>arm64</code> Lambda functions (<code>zsp-jit-elevate</code>, <code>zsp-jit-revoke</code>, <code>zsp-jit-sweeper</code>) and two GitHub OIDC roles (<code>zsp-github-terraform-role</code> and <code>zsp-github-jit-trigger-role</code>)—eliminating static AWS access keys altogether.
-        </p>
-
-        <figure class="shot">
-          <img src="/images/writeups/zsp-jit-aws/zsp_lifecycle_timeline.png" alt="Verified live AWS ZSP JIT lifecycle timeline captured from CloudTrail and Lambda logs" loading="lazy" decoding="async">
-          <figcaption>End-to-end live verification timeline captured on 2026-12-18 UTC across us-east-2 Lambda logs and us-east-1 IAM CloudTrail events.</figcaption>
-        </figure>
-
-        <h2 id="proof">Live Proof-of-Execution<a href="#proof" class="anchor">#</a></h2>
-
-        <p>
-          Claims in an IAM README mean nothing without live adversarial proof. After applying the 32-resource Terraform stack, I ran both an automated verification script (<code>tests/verify_boundaries.sh</code>) and a live 2-minute elevation cycle (<code>jit-e5298b4fee63</code>, ticket <code>INC-4092</code>) with all Account IDs and session credentials redacted.
+          After restoring the permission boundary through Terraform and deploying the patched Lambda, I ran the full verification suite (<code>tests/verify_boundaries.sh</code>) plus a live 2-minute elevation cycle (grant <code>jit-e5298b4fee63</code>, ticket <code>INC-4092</code>) on December 18, 2026. I wanted proof across all four layers: control-plane SoD, static and live permission boundaries, scheduled revocation with mid-flight token kill, and the fail-safe sweeper.
         </p>
 
         <table>
           <thead>
-            <tr><th>Control Tested</th><th>Adversarial Action</th><th>Observed Live Result</th></tr>
+            <tr><th>Control</th><th>What I tried</th><th>Observed AWS result</th></tr>
           </thead>
           <tbody>
-            <tr><td>Control-Plane SoD</td><td>Invoke <code>zsp-jit-elevate</code> with requester == approver</td><td>Blocked with HTTP <code>403</code> (<code>DENIED_SOD</code>)</td></tr>
-            <tr><td>Static Permission Boundary</td><td><code>aws iam simulate-principal-policy</code> on 5 escalation actions</td><td><code>explicitDeny</code> on all 5/5 actions</td></tr>
-            <tr><td>Live Boundary Tamper</td><td>Run <code>iam:DeleteRolePermissionsBoundary</code> inside active STS session</td><td>Blocked live with <code>AccessDenied</code></td></tr>
-            <tr><td>Scheduled Auto-Revocation</td><td>Wait for 2-minute EventBridge trigger</td><td>Revoked in <code>527.23 ms</code>; DynamoDB → <code>REVOKED</code>; <code>0</code> schedules left</td></tr>
-            <tr><td>Active STS Token Kill</td><td>Replay previously valid STS token on <code>ec2:DescribeRegions</code></td><td>Blocked with <code>UnauthorizedOperation</code> (explicit deny)</td></tr>
-            <tr><td>Fail-Safe Sweeper</td><td>Insert synthetic expired <code>ACTIVE</code> grant into DynamoDB</td><td>Swept &amp; revoked (<code>FAILSAFE_SWEEPER</code>) in <code>384.06 ms</code></td></tr>
+            <tr><td>Control-plane SoD</td><td>Called <code>zsp-jit-elevate</code> with requester == approver</td><td>HTTP <code>403</code> (<code>DENIED_SOD</code>)</td></tr>
+            <tr><td>Static boundary sim</td><td><code>simulate-principal-policy</code> on 5 escalation actions</td><td><code>explicitDeny</code> on 5 of 5</td></tr>
+            <tr><td>Live tamper attempt</td><td>Ran <code>DeleteRolePermissionsBoundary</code> inside active STS session</td><td>Blocked live (<code>AccessDenied</code>)</td></tr>
+            <tr><td>Scheduled expiration</td><td>Waited out the 2-minute EventBridge trigger</td><td>Revoked in <code>527.23 ms</code>; DynamoDB → <code>REVOKED</code>; <code>0</code> schedules left</td></tr>
+            <tr><td>In-flight token kill</td><td>Replayed the previously valid STS token on <code>ec2:DescribeRegions</code></td><td><code>UnauthorizedOperation</code> (explicit identity-based deny)</td></tr>
+            <tr><td>Fail-safe sweeper</td><td>Inserted a synthetic expired <code>ACTIVE</code> grant into DynamoDB</td><td>Swept &amp; revoked (<code>FAILSAFE_SWEEPER</code>) in <code>384.06 ms</code></td></tr>
           </tbody>
         </table>
+
+        <p>
+          Watching the timestamps line up across CloudWatch Logs, DynamoDB, and CloudTrail is where the design finally clicked. The synthetic sweeper test caught an expired record and revoked it in <code>384.06 ms</code>. Seven minutes later, the live 2-minute grant opened the role, allowed scoped <code>ec2:DescribeRegions</code>, blocked my live attempt to strip the permission boundary, and auto-revoked on schedule at <code>13:13:50Z</code> in <code>527.23 ms</code>.
+        </p>
+
+        <figure class="shot">
+          <img src="/images/writeups/zsp-jit-aws/zsp_lifecycle_timeline.png" alt="Verified live AWS ZSP JIT lifecycle timeline captured from CloudTrail and Lambda logs" loading="lazy" decoding="async">
+          <figcaption>End-to-end live execution timeline reconstructed from us-east-2 Lambda logs and us-east-1 IAM CloudTrail events (2026-12-18 UTC).</figcaption>
+        </figure>
+
+        <p>
+          The part I cared about most was proving that an already-minted STS token dies the moment revocation fires. Two minutes earlier, that exact <code>zsp-live-verify</code> session listed EC2 regions cleanly. Seconds after EventBridge fired <code>zsp-jit-revoke</code>, replaying the exact same credentials hit the inline <code>AWSRevokeOlderSessions</code> deny policy, and calling <code>sts:AssumeRole</code> fresh failed with <code>AccessDenied</code>.
+        </p>
+
+        <figure class="shot">
+          <div class="shot-ph">
+            <span class="ph-kicker">Terminal replay 04</span>
+            <span class="ph-label">Animated Charm VHS replay of SoD 403, boundary deny &amp; STS token kill</span>
+            <span class="ph-hint">/images/writeups/zsp-jit-aws/04-vhs-proof.gif</span>
+          </div>
+          <img src="/images/writeups/zsp-jit-aws/04-vhs-proof.gif" alt="Animated terminal replay of SoD 403, boundary deny, and STS token revocation" loading="lazy" decoding="async">
+          <figcaption>Animated terminal replay of the verified SoD block, 5/5 boundary simulation, and mid-flight STS token kill (recorded with Charm VHS).</figcaption>
+        </figure>
+
+        <p>
+          If you’d rather inspect the raw API responses than watch the clip, here is the redacted post-revocation check directly from the terminal (AWS Account ID redacted to <code>&lt;AWS_ACCOUNT_ID&gt;</code>, zero session tokens persisted):
+        </p>
 
         <pre><code>=== 1. Check Grant Status in DynamoDB ===
 {
@@ -388,75 +462,63 @@
 An error occurred (UnauthorizedOperation) when calling the DescribeRegions operation:
 User: arn:aws:sts::&lt;AWS_ACCOUNT_ID&gt;:assumed-role/zsp-jit-elevated-role/zsp-live-verify
 is not authorized to perform: ec2:DescribeRegions with an explicit deny in an identity-based policy</code></pre>
-        <p class="code-cap">Redacted live verification proving active STS token invalidation via AWSRevokeOlderSessions immediately after scheduled expiration.</p>
+        <p class="code-cap">Redacted live check confirming DynamoDB state transition, zero orphaned EventBridge schedules, and explicit deny on the replayed STS token.</p>
 
-        <h2 id="rcas">What Broke &amp; How I Fixed It<a href="#rcas" class="anchor">#</a></h2>
+        <h2 id="tradeoffs">Trade-offs, compliance &amp; scaling up</h2>
 
         <p>
-          Two real AWS engineering issues surfaced during deployment and live testing. Fixing them—and writing regression tests so they stay fixed—was the most valuable part of the build.
-        </p>
-
-        <h3>RCA #1: <code>aws login</code> vs. Terraform AWS Provider v5.x</h3>
-        <p>
-          My local AWS CLI profile uses browser-based <code>aws login</code> (which writes a <code>login_session</code> block instead of static keys). When I ran <code>terraform plan</code> with <code>hashicorp/aws v5.100.0</code>, Terraform failed with <code>No valid credential sources found</code> and timed out hitting EC2 IMDS. Native <code>login_session</code> support wasn't added until <code>hashicorp/aws v6.23.0</code>. Pinning <code>providers.tf</code> to <code>~&gt; 6.23</code> (resolving <code>v6.75.0</code>) fixed authentication cleanly without falling back to static access keys.
-        </p>
-
-        <h3>RCA #2: STS Assumed-Role Path-Prefix Stripping in Trust Policies</h3>
-        <p>
-          On the very first live elevation attempt, <code>zsp-jit-elevate</code> threw <code>MalformedPolicyDocument: Invalid principal in policy</code>. The culprit is a subtle AWS IAM quirk: <code>sts:GetCallerIdentity</code> returns an STS assumed-role ARN (<code>arn:aws:sts::&lt;ID&gt;:assumed-role/&lt;RoleName&gt;/&lt;Session&gt;</code>) that <strong>strips IAM path prefixes</strong> (such as SSO or reserved service paths). Rewriting that string directly into <code>arn:aws:iam::&lt;ID&gt;:role/&lt;RoleName&gt;</code> fails whenever the role lives under a path.
+          If you ever have to defend a design like this in a security review, the interesting questions are usually about what you left out. I went with one-time EventBridge Scheduler rules plus a 15-minute DynamoDB GSI sweeper instead of AWS Step Functions. Step Functions is great for long approval chains, but one-time EventBridge schedules delete themselves the moment they finish, leaving zero state clutter behind, and the sweeper covers me if a trigger ever misfires while keeping lab cost at $0.00.
         </p>
 
         <p>
-          I refactored <code>src/jit_elevate/handler.py</code> to delegate the trust policy <code>Principal</code> to the account root (<code>arn:aws:iam::&lt;ID&gt;:root</code>) constrained by an <code>ArnLike</code> condition on <code>aws:PrincipalArn</code> matching both <code>role/&lt;RoleName&gt;</code> and <code>role/*/&lt;RoleName&gt;</code>. I also hardened the test harness to fail fast if <code>sts:AssumeRole</code> returns empty credentials (preventing silent fallback to the caller's shell session) and added 5 offline <code>unittest</code> regression tests in <code>tests/test_handlers.py</code>.
+          I also didn’t want preventive IAM guardrails running blind. In the <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">repo</a>, I paired the Terraform stack with a Microsoft Sentinel KQL detection rule (<code>detections/sentinel_unauthorized_assumerole.kql</code>) that correlates CloudTrail <code>AssumeRole</code> events targeting <code>zsp-jit-elevated-role</code> against authorized <code>zsp-jit-elevate</code> windows, so any out-of-band assumption lights up immediately. On the audit side, every grant records ticket ID, requester, distinct approver, timestamps, and revocation reason in DynamoDB alongside CloudTrail, mapping cleanly to <strong>NIST 800-53</strong> (<code>AC-5</code>, <code>AC-6(2)</code>, <code>AU-12</code>) and <strong>SOC 2</strong> (<code>CC6.1</code>, <code>CC6.3</code>).
         </p>
 
-        <div class="note">
-          <p><strong>Why I document the breaks, not just the happy path:</strong> Anyone can copy a Terraform module that works on the first try. Debugging an IAM path-prefix mismatch in CloudTrail, refactoring the trust policy condition safely, and locking in a unit test is what day-to-day IAM engineering actually looks like.</p>
+        <div class="note warn">
+          <p><strong>What I’d change for a multi-account enterprise rollout:</strong> Move Terraform state into an encrypted S3 backend with native locking and OIDC-only applies. Backstop <code>ZSP-Permission-Boundary</code> with an <strong>AWS Organizations SCP</strong> so even a local account admin can’t strip the boundary out-of-band (the exact lesson CloudTrail taught me during Break #2). And across dozens of accounts, swap direct IAM role trust edits for temporary AWS IAM Identity Center permission-set assignments.</p>
         </div>
 
-        <h2 id="detection-finops">Detection Engineering &amp; $0.00 FinOps<a href="#detection-finops" class="anchor">#</a></h2>
-
         <p>
-          Preventive IAM controls still need detective coverage. Alongside the Terraform stack, I wrote a Microsoft Sentinel KQL rule (<code>detections/sentinel_unauthorized_assumerole.kql</code> in the <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">GitHub repository</a>) that alerts on any CloudTrail <code>AssumeRole</code> event targeting <code>zsp-jit-elevated-role</code> outside an authorized <code>zsp-jit-elevate</code> window.
-        </p>
-
-        <p>
-          To keep the lab strictly at <strong>$0.00/month</strong>, I used local Terraform state (gitignored), Always-Free DynamoDB in <code>PROVISIONED</code> mode (<code>1</code> RCU / <code>1</code> WCU, PITR disabled), and <code>arm64</code> Python 3.12 Lambdas—and ran <code>terraform destroy</code> once all telemetry and audit artifacts were captured.
+          Once all logs and telemetry were captured, <code>terraform destroy</code> wiped all 32 resources cleanly, leaving the account at $0.00 with zero orphaned schedules. If you’re building something similar, or you’ve been bitten by AWS STS path stripping yourself, feel free to reach out via <a href="mailto:batotgonbayar@proton.me">email</a> or dig through the source on <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">GitHub</a>.
         </p>
       </div>
 
-      <div class="article-foot">
-        <div class="foot-nav">
-          <a href="/writeups/">← All writeups</a>
-          <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">View repository on GitHub ↗</a>
-        </div>
-      </div>
+      <nav class="article-foot" aria-label="Article navigation">
+        <a href="/writeups/">← All writeups</a>
+        <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">View repository on GitHub ↗</a>
+      </nav>
     </article>
 
     <aside class="toc" id="toc">
       <div class="toc-label">On this page</div>
       <ul id="toc-list">
-        <li><a href="#why-zsp">Why Zero-Standing-Privileges</a></li>
-        <li><a href="#architecture">Architecture &amp; Guardrails</a></li>
-        <li><a href="#proof">Live Proof-of-Execution</a></li>
-        <li><a href="#rcas">What Broke &amp; How I Fixed It</a></li>
-        <li><a href="#detection-finops">Detection &amp; $0 FinOps</a></li>
+        <li><a href="#the-question">The question</a></li>
+        <li><a href="#the-setup">Control plane</a></li>
+        <li><a href="#break-one">Break #1: aws login</a></li>
+        <li><a href="#break-two">Break #2: STS paths</a></li>
+        <li><a href="#testing-guardrails">Trying to break it</a></li>
+        <li><a href="#tradeoffs">Trade-offs &amp; scale</a></li>
       </ul>
     </aside>
   </div>
 </main>
 
 <footer class="site-foot">
-  <span>Bat Otgonbayar</span><span>·</span><span>© 2026</span>
+  <span>Bat Otgonbayar</span> &middot; <span>&copy; 2026</span>
 </footer>
 
-<dialog class="lightbox" id="lightbox" aria-label="Expanded chart">
+<dialog class="lightbox" id="lightbox" aria-label="Expanded image">
   <img id="lightbox-img" src="" alt="">
   <div class="lb-caption" id="lightbox-cap"></div>
-  <div class="lb-hint">Click anywhere or press Esc to close</div>
 </dialog>
 
 <script>
+  window.addEventListener('message', function(e){
+    if (e.data && e.data.type === 'zsp-embed-height') {
+      var f = document.getElementById('archFrame');
+      if (f) f.style.height = e.data.height + 'px';
+    }
+  });
   document.querySelectorAll('.prose pre').forEach(function(pre){
     var btn = document.createElement('button');
     btn.className = 'copy-btn';
@@ -466,22 +528,23 @@ is not authorized to perform: ec2:DescribeRegions with an explicit deny in an id
       var code = pre.querySelector('code');
       navigator.clipboard.writeText(code ? code.innerText : pre.innerText).then(function(){
         btn.textContent = 'Copied';
-        setTimeout(function(){ btn.textContent = 'Copy'; }, 1600);
+        setTimeout(function(){ btn.textContent = 'Copy'; }, 1500);
       });
     });
     pre.appendChild(btn);
   });
+  document.querySelectorAll('figure.shot').forEach(function(fig){
+    var img = fig.querySelector('img');
+    var ph = fig.querySelector('.shot-ph');
+    if (img && ph && img.getAttribute('src')) ph.style.display = 'none';
+  });
   (function(){
     var btn = document.getElementById('themeToggle');
     btn.addEventListener('click', function(){
-      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      if(isLight){
-        document.documentElement.removeAttribute('data-theme');
-        try{ localStorage.setItem('theme','dark'); }catch(e){}
-      } else {
-        document.documentElement.setAttribute('data-theme','light');
-        try{ localStorage.setItem('theme','light'); }catch(e){}
-      }
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try{ localStorage.setItem('theme', next); }catch(e){}
     });
   })();
   (function(){

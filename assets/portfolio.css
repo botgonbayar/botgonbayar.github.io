@@ -1,0 +1,156 @@
+.summary a,
+.study .textlink,
+.certs a span {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.summary a:hover,
+.study:hover .textlink,
+.certs a:hover span {
+  text-decoration-thickness: 2px;
+}
+.summary a {
+  white-space: nowrap;
+}
+#work .heading {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.work-tools,
+#tracks:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.work-tools {
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+#tracks button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font: 500 14px var(--display);
+}
+#tracks button:hover {
+  border-color: currentColor;
+}
+#tracks button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+#track-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+#work > [data-track][hidden] {
+  display: none;
+}
+.featured h3,
+.intro .role {
+  text-wrap: balance;
+}
+@media (min-width: 960px) {
+  .study h3 span {
+    white-space: nowrap;
+  }
+}
+.study .textlink {
+  display: inline-block;
+  padding: 0;
+  margin-top: 16px;
+}
+.certs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.certs a {
+  position: relative;
+  padding: 17px 39px 17px 18px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.certs a span {
+  display: block;
+  font: 650 18px/1.3 var(--display);
+  margin-bottom: 6px;
+}
+.certs a:after {
+  position: absolute;
+  right: 15px;
+  top: 12px;
+  font-size: 20px;
+}
+.certs a:hover {
+  border-color: var(--blue);
+}
+@media (max-width: 840px) {
+  #work .heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px 8px;
+  }
+  .work-tools {
+    display: contents;
+  }
+  #work .heading .meta {
+    display: block;
+  }
+  #tracks {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 440px) {
+  #tracks button {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  #work h2 {
+    font-size: min(10vw, 38px);
+  }
+  #work .heading .meta {
+    letter-spacing: 0;
+  }
+  .social {
+    gap: 0 11px;
+  }
+}
+
+/* Use the reader's dark palette outside the self-contained Secora lab. */
+@media (prefers-color-scheme: dark) {
+  html.portfolio {
+    background: #0a0e17;
+  }
+  header,
+  .intro,
+  .block,
+  footer {
+    --ink: #fafafa;
+    --quiet: #b6bfce;
+    --blue: #a1b3ff;
+    --paper: #0a0e17;
+    --line: #394252;
+    color: var(--ink);
+  }
+  :is(.intro, .block) .primary:not(:hover) {
+    background: #243fce;
+  }
+  .featured figure,
+  #cf-feed {
+    background: #131d34;
+    border-color: #39496a;
+  }
+  #cf-feed [data-stories] a {
+    border-color: var(--line);
+  }
+  #cf-feed [data-live='true'] {
+    color: #73dfb6;
+  }
+}

@@ -6,7 +6,7 @@
     <title>Bat Otgonbayar — Identity &amp; Security Operations</title>
     <meta
       name="description"
-      content="IT Operations Engineer I at Jeppesen ForeFlight. Explore Bat Otgonbayar’s IAM and incident response work with AWS, Okta, Microsoft Sentinel and KQL."
+      content="IT Operations Engineer I at Jeppesen ForeFlight. Explore Bat Otgonbayar’s IAM and incident response work across cloud access, endpoint triage and KQL investigations."
     />
     <link
       rel="icon"
@@ -31,7 +31,7 @@
       </style></noscript
     >
     <link rel="stylesheet" href="/assets/theme.css" />
-  </head>
+  <link rel="stylesheet" href="/assets/hello.css"></head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap">
@@ -51,13 +51,15 @@
           <h1>Bat<span class="id-print" aria-hidden="true"></span><br /><span class="accent">Otgonbayar</span></h1>
           <p class="role">IT Operations Engineer I at Jeppesen ForeFlight</p>
           <p class="summary">
-            I administer enterprise access and troubleshoot Okta/GitHub provisioning by day, and apply
-            <a href="https://www.giac.org/certified-professional/Bat-Otgonbayar/249775">GCIH</a>,
-            <a href="https://learn.microsoft.com/api/credentials/share/en-us/batorgil/CCCB266BBBE70127?sharingId=8DD8699F73824EBC">SC-200</a>, and
+            I manage employee access from onboarding through offboarding and turn recurring IT issues into help desk runbooks.
+            I’ve also triaged endpoint alerts across a fleet of 300 devices.
+            In my labs, I investigate simulated attacks with KQL, write detections in Microsoft Sentinel and test how AWS permissions expire.
+          </p>
+          <p class="proofline">
+            <a href="https://www.giac.org/certified-professional/Bat-Otgonbayar/249775">GCIH</a>
+            <a href="https://learn.microsoft.com/api/credentials/share/en-us/batorgil/CCCB266BBBE70127?sharingId=8DD8699F73824EBC">SC-200</a>
             <a href="https://learn.microsoft.com/api/credentials/share/en-us/batorgil/97888B3F00375EFF?sharingId=8DD8699F73824EBC">SC-300</a>
-            fundamentals to threat detection and incident response. Outside work, I build hands-on labs spanning
-            AWS Zero-Standing-Privileges, Microsoft Sentinel, and KQL investigations
-            (<a href="https://kc7cyber.com/profile/dsrptionz">KC7 #544 · Top 0.4%</a>).
+            <a href="#kc7">KC7 #544 · Top 0.4% ↓</a>
           </p>
           <div class="links">
             <a class="primary" href="#work">View projects <span>↓</span></a
@@ -109,59 +111,16 @@
             <span id="track-count" role="status"></span>
           </div>
         </div>
-        <article id="sharepoint" class="featured" data-track="iam">
-          <div>
-            <div class="eyebrow">AbsenceSoft &nbsp; / &nbsp; Workplace automation</div>
-            <h3>Provisioning a SharePoint site in five minutes</h3>
-            <p>
-              Each new client site took about half an hour to set up. I automated the process with PnP
-              PowerShell and a dedicated Microsoft Entra ID app registration.
-            </p>
-            <p class="case-rank"><strong>30 → 5 min</strong> Setup time per SharePoint site</p>
-            <details>
-              <summary>How it worked</summary>
-              <p>
-                I used an Entra ID app registration to authenticate the provisioning script. PnP PowerShell
-                handled the repeatable SharePoint setup steps. That saved about 25 minutes per site.
-              </p>
-              <p>
-                The public scripts below are separate lab examples. The client implementation stays private.
-              </p>
-            </details>
-          </div>
-          <div class="clay" data-scene="sharepoint">
-            <span role="img" aria-label="A bat in a hard hat watches a site roll off a conveyor."></span>
-            <video muted playsinline preload="none" aria-hidden="true"></video>
-            <button type="button" aria-label="Play SharePoint animation" hidden></button>
-          </div>
-        </article>
-        <article id="sentinel" class="featured study" data-track="soc">
-          <div>
-            <div class="eyebrow">SOC &amp; IR &nbsp; / &nbsp; Detection engineering</div>
-            <h3>Microsoft Sentinel Honeypot &amp; KQL Detection Lab</h3>
-            <p>
-              I wrote KQL detection rules mapped to MITRE ATT&amp;CK. In Part 1, I traced 26,066 failed logons
-              to 253 source IPs and checked whether anyone got in.
-            </p>
-            <p class="case-rank"><strong>~40K</strong> Event ID 4625 logs analyzed across the lab</p>
-            <a class="textlink" href="/writeups/honeypot-sentinel-cloud/">Read Part 1 →</a>
-          </div>
-          <div class="clay" data-scene="sentinel">
-            <span role="img" aria-label="A bat in headphones spots a signal on the radar."></span>
-            <video muted playsinline preload="none" aria-hidden="true"></video>
-            <button type="button" aria-label="Play Microsoft Sentinel animation" hidden></button>
-          </div>
-        </article>
         <article id="aws" class="featured study" data-track="iam">
           <div>
-            <div class="eyebrow">IAM &amp; Cloud &nbsp; / &nbsp; zsp-jit-aws</div>
+            <div class="eyebrow">Dec 2026 · IAM &amp; Cloud &nbsp; / &nbsp; zsp-jit-aws</div>
             <h3>AWS <span>Zero-Standing-Privileges</span> <span>JIT Access Engine</span></h3>
             <p>
               I built a just-in-time access workflow in Terraform. When a grant reaches its time limit (TTL),
               EventBridge triggers automatic revocation, including active sessions.
             </p>
             <p class="case-rank"><strong>0</strong> Standing AWS admin keys</p>
-            <a class="textlink" href="/writeups/zsp-jit-aws/">Read the AWS writeup →</a>
+            <a class="textlink" href="/writeups/zsp-jit-aws/?from=projects">Read the AWS writeup →</a>
           </div>
           <div class="clay" data-scene="aws">
             <span role="img" aria-label="A uniformed bat lifts a key as the vault wheel turns."></span>
@@ -169,57 +128,15 @@
             <button type="button" aria-label="Play AWS JIT animation" hidden></button>
           </div>
         </article>
-        <article id="kc7" class="featured study" data-track="soc" aria-labelledby="kc7-title">
-          <div>
-            <div class="eyebrow">SOC &amp; IR &nbsp; / &nbsp; Investigation practice</div>
-            <h3 id="kc7-title">KC7 Cybersecurity Investigations</h3>
-            <p>I’ve answered 1,005 questions in simulated investigations. In a phishing case, I use KQL to
-              connect email, sign-in, and file records, then build a timeline to show who was affected and when.</p>
-            <p class="case-rank"><strong>#544</strong> Global rank · Top 0.4% of 150K+ players</p>
-            <a class="textlink" href="https://kc7cyber.com/profile/dsrptionz">View my KC7 profile ↗</a>
-          </div>
-          <div class="clay" data-scene="kc7">
-            <span role="img" aria-label="A bat in a brown hat follows clues with a magnifying glass."></span>
-            <video muted playsinline preload="none" aria-hidden="true"></video>
-            <button type="button" aria-label="Play KC7 animation" hidden></button>
-          </div>
-        </article>
-        <article class="featured study" data-track="iam" id="scripts">
-          <div>
-            <div class="eyebrow">PowerShell / Code</div>
-            <h3>Which accounts still need access?</h3>
-            <p>Inspect the scripts I use to find inactive accounts, review sign-ins and audit permissions in
-              Active Directory.</p>
-            <a class="textlink" href="https://github.com/botgonbayar/Active-Directory-Series/tree/main/scripts">View the scripts on GitHub ↗</a>
-          </div>
-          <div class="clay" data-scene="scripts">
-            <span role="img" aria-label="A bat in glasses inspects an account card at a terminal."></span>
-            <video muted playsinline preload="none" aria-hidden="true"></video>
-            <button type="button" aria-label="Play PowerShell animation" hidden></button>
-          </div>
-        </article>
-        <article class="featured study" data-track="iam" id="directory">
-          <div>
-            <div class="eyebrow">Active Directory / Lab</div>
-            <h3>Building Secora’s directory</h3>
-            <p>How I set up a Windows Server 2025 domain on an isolated network for identity experiments.</p>
-            <a class="textlink" href="/writeups/ad-lab-part1/">Read the directory lab →</a>
-          </div>
-          <div class="clay" data-scene="directory">
-            <span role="img" aria-label="A bat with a headlamp checks a tester beside Secora-DC01."></span>
-            <video muted playsinline preload="none" aria-hidden="true"></video>
-            <button type="button" aria-label="Play Active Directory animation" hidden></button>
-          </div>
-        </article>
         <article class="featured" data-track="soc" id="cyberfeed" aria-labelledby="cf-title">
           <div>
-            <div class="eyebrow">Live project &nbsp; / &nbsp; Threat intelligence</div>
+            <div class="eyebrow">Dec 2026 · Live project &nbsp; / &nbsp; Threat intelligence</div>
             <h3 id="cf-title">CyberFeed</h3>
             <p>I built a dashboard to follow the products I work with across 111 security feeds. I can check an identity advisory, compare coverage and go straight to the original source.</p>
             <span class="meta">React · Node.js · PostgreSQL · Heroku</span>
             <div class="links">
               <a class="primary" href="https://www.cyberfeed.tech/" target="_blank" rel="noreferrer">Launch CyberFeed <span>↗</span></a>
-              <a class="textlink" href="/writeups/cyberfeed/">Read the case study →</a>
+              <a class="textlink" href="/writeups/cyberfeed/?from=projects">Read the case study →</a>
             </div>
           </div>
           <div class="clay" data-scene="cyberfeed">
@@ -233,12 +150,108 @@
             <div data-stories><p>Open CyberFeed to browse the latest reports, or read about how the collector works.</p></div>
           </div>
         </article>
+        <article id="sentinel" class="featured study" data-track="soc">
+          <div>
+            <div class="eyebrow">Jun 2026 · SOC &amp; IR &nbsp; / &nbsp; Detection engineering</div>
+            <h3>Microsoft Sentinel Honeypot &amp; KQL Detection Lab</h3>
+            <p>
+              I wrote KQL detection rules mapped to MITRE ATT&amp;CK. In Part 1, I traced 26,066 failed logons
+              to 253 source IPs and checked whether anyone got in.
+            </p>
+            <p class="case-rank"><strong>~40K</strong> Event ID 4625 logs analyzed across the lab</p>
+            <a class="textlink" href="/writeups/honeypot-sentinel-cloud/?from=projects">Read Part 1 →</a>
+          </div>
+          <div class="clay" data-scene="sentinel">
+            <span role="img" aria-label="A bat in headphones spots a signal on the radar."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play Microsoft Sentinel animation" hidden></button>
+          </div>
+        </article>
+        <article id="sharepoint" class="featured" data-track="iam">
+          <div>
+            <div class="eyebrow">Dec 2025 – Jun 2026 · AbsenceSoft &nbsp; / &nbsp; Workplace automation</div>
+            <h3>Provisioning a SharePoint site in five minutes</h3>
+            <p>
+              Each new client site took about half an hour to set up. I automated the process with PnP
+              PowerShell and a dedicated Microsoft Entra ID app registration.
+            </p>
+            <p class="case-rank"><strong>30 → 5 min</strong> Setup time per SharePoint site</p>
+            <details>
+              <summary>How it worked</summary>
+              <p>
+                I used an Entra ID app registration to authenticate the provisioning script. PnP PowerShell
+                handled the repeatable SharePoint setup steps. That saved about 25 minutes per site.
+              </p>
+              <p>
+                The public PowerShell scripts are separate lab examples. The client implementation stays private.
+              </p>
+            </details>
+          </div>
+          <div class="clay" data-scene="sharepoint">
+            <span role="img" aria-label="A bat in a hard hat watches a site roll off a conveyor."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play SharePoint animation" hidden></button>
+          </div>
+        </article>
+        <article class="featured study" data-track="iam" id="scripts">
+          <div>
+            <div class="eyebrow">Jul 2025 · PowerShell / Code</div>
+            <h3>Which accounts still need access?</h3>
+            <p>Inspect the scripts I use to find inactive accounts, review sign-ins and audit permissions in
+              Active Directory.</p>
+            <a class="textlink" href="https://github.com/botgonbayar/Active-Directory-Series/tree/main/scripts">View the scripts on GitHub ↗</a>
+          </div>
+          <div class="clay" data-scene="scripts">
+            <span role="img" aria-label="A bat in glasses inspects an account card at a terminal."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play PowerShell animation" hidden></button>
+          </div>
+        </article>
+        <article class="featured study" data-track="iam" id="directory">
+          <div>
+            <div class="eyebrow">Jan 2025 · Active Directory / Lab</div>
+            <h3>Building Secora’s directory</h3>
+            <p>How I set up a Windows Server 2025 domain on an isolated network for identity experiments.</p>
+            <a class="textlink" href="/writeups/ad-lab-part1/?from=projects">Read the directory lab →</a>
+          </div>
+          <div class="clay" data-scene="directory">
+            <span role="img" aria-label="A bat with a headlamp checks a tester beside Secora-DC01."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play Active Directory animation" hidden></button>
+          </div>
+        </article>
         <div class="end"><a class="textlink" href="/writeups/">Explore cases and lab notes →</a></div>
+      </section>
+      <section id="kc7" class="block" aria-labelledby="kc7-title">
+        <div class="heading">
+          <h2 id="kc7-title">KC7 investigations</h2>
+          <span class="meta">02 / Incident response</span>
+        </div>
+        <div class="featured study">
+          <div>
+            <div class="eyebrow">dsrptionz &nbsp; / &nbsp; Level 44</div>
+            <p>I investigate simulated intrusions modeled on real attack campaigns, including tactics used by
+              advanced persistent threats (APTs). I use KQL to trace activity across accounts, endpoints and
+              network logs, reconstruct the attack timeline and identify which systems were affected.</p>
+            <dl class="score">
+              <div><dt>Global rank</dt><dd>#544</dd></div>
+              <div><dt>Questions solved</dt><dd>1K+</dd></div>
+              <div><dt>Points</dt><dd>46,994</dd></div>
+            </dl>
+            <p class="meta">Top 0.4% of 150K+ players <span>Dec 2026 snapshot</span></p>
+            <a class="textlink" href="https://kc7cyber.com/profile/dsrptionz">View my KC7 profile ↗</a>
+          </div>
+          <div class="clay" data-scene="kc7">
+            <span role="img" aria-label="A bat in a brown hat follows clues with a magnifying glass."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play KC7 animation" hidden></button>
+          </div>
+        </div>
       </section>
       <section id="experience" class="block">
         <div class="heading">
           <h2>Experience</h2>
-          <span class="meta">02 / Roles</span>
+          <span class="meta">03 / Roles</span>
         </div>
         <div class="job">
           <span>Sep 2026 – Present</span>
@@ -246,9 +259,9 @@
             <h3>Jeppesen ForeFlight</h3>
             <p class="position">IT Operations Engineer I</p>
             <p>
-              I handle onboarding and offboarding, investigate Okta and GitHub provisioning issues, and review
-              how to improve group provisioning in Keyfactor. I’ve also written runbooks, created and revised
-              knowledge base articles, and designed Figma boards for the help desk.
+              I help new hires get access, troubleshoot account and application issues, and remove access when
+              people leave. I also review how we assign groups in Keyfactor and turn recurring support issues
+              into runbooks and knowledge base articles.
             </p>
           </div>
         </div>
@@ -258,8 +271,8 @@
             <h3>AbsenceSoft</h3>
             <p class="position">IT Support Technician</p>
             <p>
-              I managed onboarding and offboarding across Microsoft 365, Google Workspace and AWS IAM Identity
-              Center. I also supported about 300 Windows and macOS devices.
+              I managed access across Microsoft 365, Google Workspace and AWS IAM Identity Center.
+              I also triaged SentinelOne alerts and supported a fleet of about 300 Windows and macOS devices.
             </p>
           </div>
         </div>
@@ -279,7 +292,7 @@
       <section id="credentials" class="block">
         <div class="heading">
           <h2>Credentials</h2>
-          <span class="meta">03 / Verification</span>
+          <span class="meta">04 / Verification</span>
         </div>
         <div class="certs">
           <a href="https://learn.microsoft.com/api/credentials/share/en-us/batorgil/97888B3F00375EFF?sharingId=8DD8699F73824EBC">

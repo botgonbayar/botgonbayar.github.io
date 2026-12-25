@@ -850,7 +850,7 @@ body {
 <link rel="stylesheet" href="/assets/reading.css">
   <link rel="stylesheet" href="/assets/theme.css" />
   <link rel="stylesheet" href="/assets/notebook.css" />
-  </head>
+  <script defer src="/assets/return.js"></script></head>
 <body class="reader">
 <a class="skip-link" href="#prose">Skip to article</a>
 <div class="progress" id="progress"></div>
@@ -869,7 +869,7 @@ body {
 
   <section class="cover" id="start">
    <div class="summary">
-   <a class="shelf" href="/writeups/">← Lab notes</a>
+   <a data-back="sentinel" class="shelf" href="/writeups/">← Lab notes</a>
    <div class="edition">No. 03 &nbsp; / &nbsp; Microsoft Sentinel / KQL</div>
    <h1>Watching the internet find a Windows VM</h1><p>One address accounted for 75.7% of failed logons. I followed the evidence through Microsoft Sentinel to understand what those failures actually meant.</p>
    <div class="credit note-credit"><img src="/assets/portraits/sentinel.webp" alt="" width="42" height="42" /><span><a href="/about/">Bat Otgonbayar</a> &nbsp; / &nbsp; June 2026 · Part 1</span></div>
@@ -1992,7 +1992,7 @@ SecurityEvent
 
       <div class="article-foot">
         <div class="foot-nav">
-          <a href="/writeups/">← All lab notes</a>
+          <a data-back="sentinel" href="/writeups/">← All lab notes</a>
           <a href="/writeups/ad-lab-part1/">Active Directory Home Lab: Part 1 →</a>
         </div>
       </div>

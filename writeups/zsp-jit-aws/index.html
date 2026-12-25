@@ -228,7 +228,7 @@
 <link rel="stylesheet" href="/assets/reading.css">
   <link rel="stylesheet" href="/assets/theme.css" />
   <link rel="stylesheet" href="/assets/notebook.css" />
-  </head>
+  <script defer src="/assets/return.js"></script></head>
 <body class="reader">
 <a class="skip-link" href="#prose">Skip to article</a>
 <div class="progress" id="progress"></div>
@@ -246,7 +246,7 @@
 <main class="wrap">
   <section class="cover" id="start">
     <div class="summary">
-      <a class="shelf" href="/writeups/">← Lab notes</a>
+      <a data-back="aws" class="shelf" href="/writeups/">← Lab notes</a>
       <div class="edition">No. 05 &nbsp; / &nbsp; AWS IAM &middot; Terraform &middot; Lab Notes</div>
       <h1>Trying to kill standing AWS admin access</h1>
       <p>I set out to build a $0.00 Just-in-Time access engine in AWS and test whether my own guardrails would actually hold. Two real IAM bugs slowed me down—and ended up teaching me more than the happy path ever would have.</p>
@@ -472,7 +472,7 @@ is not authorized to perform: ec2:DescribeRegions with an explicit deny in an id
       </div>
 
       <nav class="article-foot" aria-label="Article navigation">
-        <a href="/writeups/">← All lab notes</a>
+        <a data-back="aws" href="/writeups/">← All lab notes</a>
         <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">View repository on GitHub ↗</a>
       </nav>
     </article>

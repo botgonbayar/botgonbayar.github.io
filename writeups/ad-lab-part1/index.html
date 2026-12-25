@@ -714,7 +714,7 @@ footer {
 <link rel="stylesheet" href="/assets/reading.css">
   <link rel="stylesheet" href="/assets/theme.css" />
   <link rel="stylesheet" href="/assets/notebook.css" />
-  </head>
+  <script defer src="/assets/return.js"></script></head>
 <body class="reader">
     <div class="progress" id="progress"></div>
         <a class="skip-link" href="#prose">Skip to article</a><header class="article-topbar">
@@ -729,7 +729,7 @@ footer {
 
 <main class="wrap"><section class="cover" id="start">
    <div class="summary">
-   <a class="shelf" href="/writeups/">← Lab notes</a>
+   <a data-back="directory" class="shelf" href="/writeups/">← Lab notes</a>
    <div class="edition">No. 01 &nbsp; / &nbsp; Secora / Active Directory</div>
    <h1>Building a domain from scratch</h1><p>Before I could test a single access rule, Secora needed a directory. I built the first domain controller with Windows Server 2025 and VMware Workstation Pro.</p>
    <div class="credit note-credit"><img src="/assets/portraits/directory.webp" alt="" width="42" height="42" /><span><a href="/about/">Bat Otgonbayar</a> &nbsp; / &nbsp; January 2025 · Part 1</span></div>
@@ -1027,7 +1027,7 @@ footer {
             </div>
 
             <nav class="article-nav">
-                <a href="/writeups/" class="nav-link">
+                <a data-back="directory" href="/writeups/" class="nav-link">
                     <span class="nav-label">← ARCHIVE</span>
                     <span class="nav-title">All lab notes</span>
                 </a>

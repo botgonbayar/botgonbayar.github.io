@@ -332,30 +332,6 @@ h2 {
   font-size: clamp(26px, 2.45vw, 34px);
   margin: 14px 0;
 }
-.featured figure {
-  padding: 31px 18px;
-  text-align: center;
-  border: 1px solid #bbc7ec;
-  background: #edf1ff;
-  border-radius: 12px;
-}
-.numbers {
-  font: 650 clamp(46px, 5.5vw, 78px) / 1.15 var(--display);
-  letter-spacing: -0.05em;
-  color: var(--blue);
-}
-.numbers small {
-  font: 16px var(--mono);
-  letter-spacing: 0;
-}
-.numbers span {
-  font-size: 0.7em;
-}
-figcaption {
-  color: var(--quiet);
-  font-size: 14px;
-  margin-top: 6px;
-}
 h3 {
   font-size: clamp(21px, 1.9vw, 26px);
   font-weight: 500;
@@ -1107,7 +1083,6 @@ h1,
   font-size: min(7.2vw, 93px);
 }
 .lab-cover,
-.featured figure,
 .certs a,
 .lab-link,
 .primary,
@@ -1146,3 +1121,20 @@ h1,
     font-size: 12vw;
   }
 }
+
+/* Lab notes use article types rather than the project tracks. */
+.notes-intro p { max-width: 60ch; }
+.notes-intro + #topics button { border-radius: 24px; }
+.archive .entry h2 { text-wrap: balance; }
+.archive .entry .meta { text-wrap: pretty; }
+@media (max-width: 740px) {
+  .archive .entry > div:first-child { gap: 8px; }
+  .archive .entry .stamp { margin: 0; flex-shrink: 0; }
+  .archive .entry > div:first-child .meta { white-space: nowrap; }
+}
+.archive .entry h2 span { top: 33px; }
+@media (max-width: 740px) {
+  .archive .entry > div:last-child { position: relative; }
+  .archive .entry h2 span { top: 0; }
+}
+.archive .entry h2 a:hover { color: var(--blue); }

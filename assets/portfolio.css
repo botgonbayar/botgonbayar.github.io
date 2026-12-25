@@ -14,6 +14,9 @@
 .summary a {
   white-space: nowrap;
 }
+#work h2 {
+  text-wrap: balance;
+}
 #work .heading {
   flex-wrap: wrap;
   align-items: center;
@@ -113,7 +116,7 @@
     font-size: 13px;
   }
   #work h2 {
-    font-size: min(10vw, 38px);
+    font-size: min(8.2vw, 38px);
   }
   #work .heading .meta {
     letter-spacing: 0;
@@ -123,63 +126,102 @@
   }
 }
 
-#themeToggle:not([hidden]) {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+#work .case-rank {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  color: var(--quiet);
+  font-size: 14px;
+  text-wrap: pretty;
 }
-#themeToggle:hover {
-  border-color: currentColor;
+.case-rank strong {
+  color: var(--blue);
+  font: 500 16px/1.35 var(--mono);
 }
-#themeToggle[aria-pressed='true'] .moon,
-#themeToggle[aria-pressed='false'] .sun {
-  display: none;
+#cyberfeed {grid-template-columns:1.5fr 1fr; gap:26px 6%}
+#cf-feed {grid-column:1 / -1}
+#cf-feed [data-stories] {display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+#cf-feed [data-stories] p {grid-column:1/-1;margin:0 0 12px}
+#cyberfeed h3 {font-size:clamp(26px,2.45vw,34px);letter-spacing:-.035em;line-height:1.22}
+#work .case-rank {margin-top:14px;}
+@media(max-width:840px){
+  #cyberfeed {grid-template-columns:1fr}
+  #cf-feed [data-stories]{grid-template-columns:1fr;gap:0}
 }
-@media (max-width: 540px) {
-  header nav {
-    gap: 11px;
-  }
-  #themeToggle:not([hidden]) {
-    width: 36px;
-    height: 36px;
-  }
+.case-rank strong { white-space: nowrap; }
+.clay {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+  aspect-ratio: 2;
+  border-radius: 4px;
 }
-@media (max-width: 360px) {
-  header nav {
-    gap: 8px;
-  }
-  header .mark::before {
-    margin-right: 3px;
-  }
+.clay > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
-
-/* Use the reader's dark palette outside the self-contained Secora lab. */
-html.portfolio[data-theme='dark'] {
-  background: #0a0e17;
+.clay span { background: var(--day) center / cover; }
+[data-theme="dark"] .clay span { background-image: var(--night); }
+.clay video { visibility: hidden; }
+.clay.playing video { visibility: visible; }
+.clay button::before, .clay button::after {
+  position: absolute;
+  content: "";
 }
-[data-theme='dark'] :is(header, .intro, .block, footer) {
-  --ink: #fafafa;
-  --quiet: #b6bfce;
-  --blue: #a1b3ff;
-  --paper: #0a0e17;
-  --line: #394252;
-  color: var(--ink);
+.clay button::before {
+  bottom: 8px;
+  right: 8px;
+  background: var(--paper);
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 1px 5px #10183721;
+  border-radius: 50%;
 }
-[data-theme='dark'] :is(.intro, .block) .primary:not(:hover) {
-  background: #243fce;
+.clay button::after {
+  bottom: 17px;
+  right: 17px;
+  border: 6px solid transparent;
+  border-left: 9px solid currentColor;
+  border-right: 0;
 }
-[data-theme='dark'] .featured figure,
-[data-theme='dark'] #cf-feed {
-  background: #131d34;
-  border-color: #39496a;
+.clay.playing button::after {
+  right: 19px;
+  bottom: 19px;
+  width: 8px;
+  height: 8px;
+  border: 0;
+  background: currentColor;
 }
-[data-theme='dark'] #cf-feed [data-stories] a {
-  border-color: var(--line);
+.clay[data-scene="sharepoint"] {
+  --day: url("crew/sharepoint.webp");
+  --night: url("crew/sharepoint-night.webp");
 }
-[data-theme='dark'] #cf-feed [data-live='true'] {
-  color: #73dfb6;
+.clay[data-scene="sentinel"] {
+  --day: url("crew/sentinel.webp");
+  --night: url("crew/sentinel-night.webp");
+}
+.clay[data-scene="aws"] {
+  --day: url("crew/aws.webp");
+  --night: url("crew/aws-night.webp");
+}
+.clay[data-scene="kc7"] {
+  --day: url("crew/kc7.webp");
+  --night: url("crew/kc7-night.webp");
+}
+.clay[data-scene="scripts"] {
+  --day: url("crew/scripts.webp");
+  --night: url("crew/scripts-night.webp");
+}
+.clay[data-scene="directory"] {
+  --day: url("crew/directory.webp");
+  --night: url("crew/directory-night.webp");
+}
+.clay[data-scene="cyberfeed"] {
+  --day: url("crew/cyberfeed.webp");
+  --night: url("crew/cyberfeed-night.webp");
 }

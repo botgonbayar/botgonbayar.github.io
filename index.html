@@ -13,10 +13,11 @@
       href="/assets/bat.svg"
     />
     <link rel="canonical" href="https://botgonbayar.github.io/" />
-    <script src="/assets/home-theme.js"></script>
+    <script src="/assets/theme.js"></script>
     <link rel="stylesheet" href="/assets/site.css" />
     <link rel="stylesheet" href="/assets/cyberfeed.css" />
     <link rel="stylesheet" href="/assets/portfolio.css" />
+    <script src="/assets/crew.js" defer></script>
     <script src="/assets/tracks.js" defer></script>
     <script src="/assets/cyberfeed.js" defer></script>
     <noscript
@@ -29,26 +30,18 @@
         }
       </style></noscript
     >
+    <link rel="stylesheet" href="/assets/theme.css" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap">
       <a class="mark" href="/" aria-label="Bat Otgonbayar home">./bɑːt</a>
       <nav aria-label="Primary">
-        <a href="/#work">Work</a>
-        <a href="/writeups/">Writeups</a>
+        <a href="/#work">Projects</a>
+        <a href="/writeups/">Lab notes</a>
         <a href="/about/">About</a>
         <a href="mailto:batotgonbayar@proton.me" class="email">Email me ↗</a>
-        <button type="button" id="themeToggle" aria-label="Dark mode" aria-pressed="false" hidden>
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
-            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path class="moon" d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z" />
-            <g class="sun">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-            </g>
-          </svg>
-        </button>
+        <button type="button" id="themeToggle" aria-label="Dark mode" aria-pressed="false" hidden></button>
       </nav>
     </header>
     <main id="main" class="wrap">
@@ -67,7 +60,7 @@
             (<a href="https://kc7cyber.com/profile/dsrptionz">KC7 #544 · Top 0.4%</a>).
           </p>
           <div class="links">
-            <a class="primary" href="#work">View work <span>↓</span></a
+            <a class="primary" href="#work">View projects <span>↓</span></a
             ><a
               class="textlink"
               href="/assets/Bat-Otgonbayar-Resume.pdf"
@@ -105,7 +98,7 @@
       </section>
       <section id="work" class="block">
         <div class="heading">
-          <h2>Selected work</h2>
+          <h2>Selected projects</h2>
           <div class="work-tools">
             <span class="meta">01 / Projects</span>
             <div id="tracks" role="group" aria-label="Filter selected work by track" hidden>
@@ -116,7 +109,7 @@
             <span id="track-count" role="status"></span>
           </div>
         </div>
-        <article class="featured" data-track="iam">
+        <article id="sharepoint" class="featured" data-track="iam">
           <div>
             <div class="eyebrow">AbsenceSoft &nbsp; / &nbsp; Workplace automation</div>
             <h3>Provisioning a SharePoint site in five minutes</h3>
@@ -124,6 +117,7 @@
               Each new client site took about half an hour to set up. I automated the process with PnP
               PowerShell and a dedicated Microsoft Entra ID app registration.
             </p>
+            <p class="case-rank"><strong>30 → 5 min</strong> Setup time per SharePoint site</p>
             <details>
               <summary>How it worked</summary>
               <p>
@@ -135,12 +129,13 @@
               </p>
             </details>
           </div>
-          <figure aria-label="Setup time fell from 30 minutes to 5 minutes per client site">
-            <div class="numbers">30 <span>→</span> 5 <small>min</small></div>
-            <figcaption>Setup time per client site</figcaption>
-          </figure>
+          <div class="clay" data-scene="sharepoint">
+            <span role="img" aria-label="A bat in a hard hat watches a site roll off a conveyor."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play SharePoint animation" hidden></button>
+          </div>
         </article>
-        <a class="featured study" data-track="soc" href="/writeups/honeypot-sentinel-cloud/">
+        <article id="sentinel" class="featured study" data-track="soc">
           <div>
             <div class="eyebrow">SOC &amp; IR &nbsp; / &nbsp; Detection engineering</div>
             <h3>Microsoft Sentinel Honeypot &amp; KQL Detection Lab</h3>
@@ -148,14 +143,16 @@
               I wrote KQL detection rules mapped to MITRE ATT&amp;CK. In Part 1, I traced 26,066 failed logons
               to 253 source IPs and checked whether anyone got in.
             </p>
-            <span class="textlink">Read Part 1 →</span>
+            <p class="case-rank"><strong>~40K</strong> Event ID 4625 logs analyzed across the lab</p>
+            <a class="textlink" href="/writeups/honeypot-sentinel-cloud/">Read Part 1 →</a>
           </div>
-          <figure>
-            <div class="numbers">~40K</div>
-            <figcaption>Event ID 4625 logs analyzed across the lab</figcaption>
-          </figure>
-        </a>
-        <a class="featured study" data-track="iam" href="/writeups/zsp-jit-aws/">
+          <div class="clay" data-scene="sentinel">
+            <span role="img" aria-label="A bat in headphones spots a signal on the radar."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play Microsoft Sentinel animation" hidden></button>
+          </div>
+        </article>
+        <article id="aws" class="featured study" data-track="iam">
           <div>
             <div class="eyebrow">IAM &amp; Cloud &nbsp; / &nbsp; zsp-jit-aws</div>
             <h3>AWS <span>Zero-Standing-Privileges</span> <span>JIT Access Engine</span></h3>
@@ -163,47 +160,57 @@
               I built a just-in-time access workflow in Terraform. When a grant reaches its time limit (TTL),
               EventBridge triggers automatic revocation, including active sessions.
             </p>
-            <span class="textlink">Read the AWS writeup →</span>
+            <p class="case-rank"><strong>0</strong> Standing AWS admin keys</p>
+            <a class="textlink" href="/writeups/zsp-jit-aws/">Read the AWS writeup →</a>
           </div>
-          <figure>
-            <div class="numbers">0</div>
-            <figcaption>Standing admin keys</figcaption>
-          </figure>
-        </a>
-        <a class="featured study" data-track="soc" href="https://kc7cyber.com/profile/dsrptionz">
+          <div class="clay" data-scene="aws">
+            <span role="img" aria-label="A uniformed bat lifts a key as the vault wheel turns."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play AWS JIT animation" hidden></button>
+          </div>
+        </article>
+        <article id="kc7" class="featured study" data-track="soc" aria-labelledby="kc7-title">
           <div>
             <div class="eyebrow">SOC &amp; IR &nbsp; / &nbsp; Investigation practice</div>
-            <h3>KC7 Cybersecurity Investigations</h3>
-            <p>
-              I solved 1,005 questions in simulated investigations, using KQL to trace activity across
-              security logs and reconstruct each incident.
-            </p>
-            <span class="textlink">View my KC7 profile ↗</span>
+            <h3 id="kc7-title">KC7 Cybersecurity Investigations</h3>
+            <p>I’ve answered 1,005 questions in simulated investigations. In a phishing case, I use KQL to
+              connect email, sign-in, and file records, then build a timeline to show who was affected and when.</p>
+            <p class="case-rank"><strong>#544</strong> Global rank · Top 0.4% of 150K+ players</p>
+            <a class="textlink" href="https://kc7cyber.com/profile/dsrptionz">View my KC7 profile ↗</a>
           </div>
-          <figure>
-            <div class="numbers">#544</div>
-            <figcaption>Global rank snapshot · Top 0.4% of 150K+ players</figcaption>
-          </figure>
-        </a>
-        <a class="project" data-track="iam" href="https://github.com/botgonbayar/Active-Directory-Series/tree/main/scripts">
-          <span class="eyebrow">PowerShell / Code</span>
+          <div class="clay" data-scene="kc7">
+            <span role="img" aria-label="A bat in a brown hat follows clues with a magnifying glass."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play KC7 animation" hidden></button>
+          </div>
+        </article>
+        <article class="featured study" data-track="iam" id="scripts">
           <div>
+            <div class="eyebrow">PowerShell / Code</div>
             <h3>Which accounts still need access?</h3>
-            <p>
-              Inspect the scripts I use to find inactive accounts, review sign-ins and audit permissions in
-              Active Directory.
-            </p>
+            <p>Inspect the scripts I use to find inactive accounts, review sign-ins and audit permissions in
+              Active Directory.</p>
+            <a class="textlink" href="https://github.com/botgonbayar/Active-Directory-Series/tree/main/scripts">View the scripts on GitHub ↗</a>
           </div>
-          <span aria-hidden="true">↗</span></a
-        >
-        <a class="project" data-track="iam" href="/writeups/ad-lab-part1/">
-          <span class="eyebrow">Active Directory / Lab</span>
+          <div class="clay" data-scene="scripts">
+            <span role="img" aria-label="A bat in glasses inspects an account card at a terminal."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play PowerShell animation" hidden></button>
+          </div>
+        </article>
+        <article class="featured study" data-track="iam" id="directory">
           <div>
+            <div class="eyebrow">Active Directory / Lab</div>
             <h3>Building Secora’s directory</h3>
             <p>How I set up a Windows Server 2025 domain on an isolated network for identity experiments.</p>
+            <a class="textlink" href="/writeups/ad-lab-part1/">Read the directory lab →</a>
           </div>
-          <span aria-hidden="true">↗</span></a
-        >
+          <div class="clay" data-scene="directory">
+            <span role="img" aria-label="A bat with a headlamp checks a tester beside Secora-DC01."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play Active Directory animation" hidden></button>
+          </div>
+        </article>
         <article class="featured" data-track="soc" id="cyberfeed" aria-labelledby="cf-title">
           <div>
             <div class="eyebrow">Live project &nbsp; / &nbsp; Threat intelligence</div>
@@ -215,13 +222,18 @@
               <a class="textlink" href="/writeups/cyberfeed/">Read the case study →</a>
             </div>
           </div>
+          <div class="clay" data-scene="cyberfeed">
+            <span role="img" aria-label="A bat raises an RSS microphone as a satellite dish turns."></span>
+            <video muted playsinline preload="none" aria-hidden="true"></video>
+            <button type="button" aria-label="Play CyberFeed animation" hidden></button>
+          </div>
           <div id="cf-feed" role="region" aria-label="Latest CyberFeed headlines">
             <div><span class="eyebrow">From the feed</span><span data-status>Preview</span></div>
             <p data-counts>111 public feeds across advisories, research and news</p>
             <div data-stories><p>Open CyberFeed to browse the latest reports, or read about how the collector works.</p></div>
           </div>
         </article>
-        <div class="end"><a class="textlink" href="/writeups/">Browse all writeups →</a></div>
+        <div class="end"><a class="textlink" href="/writeups/">Explore cases and lab notes →</a></div>
       </section>
       <section id="experience" class="block">
         <div class="heading">

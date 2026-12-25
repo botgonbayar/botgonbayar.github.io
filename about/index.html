@@ -6,24 +6,27 @@
     <title>About | Bat Otgonbayar</title>
     <meta
       name="description"
-      content="IT operations and workforce identity experience, professional background and technical skills of Bat Otgonbayar."
+      content="Bat Otgonbayar’s experience in identity and security operations, from enterprise provisioning and endpoint triage to Microsoft Sentinel and KQL investigations."
     />
     <link
       rel="icon"
       href="/assets/bat.svg"
     />
     <link rel="canonical" href="https://botgonbayar.github.io/about/" />
+    <script src="/assets/theme.js"></script>
     <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="stylesheet" href="/assets/theme.css" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap">
       <a class="mark" href="/" aria-label="Bat Otgonbayar home">./bɑːt</a>
       <nav aria-label="Primary">
-        <a href="/#work">Work</a>
-        <a href="/writeups/">Writeups</a>
+        <a href="/#work">Projects</a>
+        <a href="/writeups/">Lab notes</a>
         <a aria-current="page" href="/about/">About</a>
         <a href="mailto:batotgonbayar@proton.me" class="email">Email me ↗</a>
+        <button type="button" id="themeToggle" aria-label="Dark mode" aria-pressed="false" hidden></button>
       </nav>
     </header>
     <main class="wrap interior" id="main">
@@ -32,12 +35,15 @@
           <div class="eyebrow">About me / Denver, CO</div>
           <h1>Hi, I’m <span class="accent">Bat.</span></h1>
           <p>
-            I’m an IT Operations Engineer I at Jeppesen ForeFlight. When someone changes roles, I want to know
-            which permissions they need and which ones they should give up.
+            My work spans identity and security operations. As an IT Operations Engineer I at Jeppesen
+            ForeFlight, I troubleshoot provisioning between Okta and GitHub. At AbsenceSoft, I triaged
+            endpoint alerts and automated SharePoint setup.
           </p>
           <p>
-            In my Secora lab, I can test that question with fictional employees. My
-            <a href="/writeups/">writeups</a> show the setup, queries and lessons behind my projects.
+            In my <a href="/writeups/">lab notes</a>, I use KQL to investigate
+            <a href="/writeups/honeypot-sentinel-cloud/">26,066 failed sign-ins</a> in Microsoft Sentinel
+            and test whether an open session keeps its permissions after
+            <a href="/writeups/zsp-jit-aws/">temporary AWS access</a> expires.
           </p>
           <div class="links">
             <a class="primary" href="/assets/Bat-Otgonbayar-Resume.pdf" download="Bat-Otgonbayar-Resume.pdf">Résumé PDF ↓</a
@@ -152,13 +158,25 @@
           </section>
 
           <section class="skill-card">
-            <h3>Security &amp; endpoint management</h3>
+            <h3>Security operations &amp; incident response</h3>
+            <div class="tags">
+              <span class="tag">Microsoft Sentinel</span>
+              <span class="tag">KQL investigations</span>
+              <span class="tag">Alert triage</span>
+              <span class="tag">Detection rules</span>
+              <span class="tag">MITRE ATT&amp;CK</span>
+              <span class="tag">Windows event logs</span>
+            </div>
+          </section>
+
+          <section class="skill-card">
+            <h3>Endpoint &amp; network security</h3>
             <div class="tags">
               <span class="tag">SentinelOne</span>
               <span class="tag">Zscaler ZIA</span>
               <span class="tag">Morphisec</span>
               <span class="tag">BeyondTrust</span>
-              <span class="tag">CheckPoint VPN</span>
+              <span class="tag">Check Point VPN</span>
               <span class="tag">Duo MFA</span>
               <span class="tag">GlobalProtect</span>
             </div>
@@ -171,7 +189,7 @@
               <span class="tag">PnP PowerShell</span>
               <span class="tag">Windows Deployment</span>
               <span class="tag">GPO Management</span>
-              <span class="tag">Automation Scripts</span>
+              <span class="tag">Terraform</span>
             </div>
           </section>
 
@@ -180,10 +198,18 @@
             <div class="tags">
               <span class="tag">Microsoft 365</span>
               <span class="tag">Azure</span>
-              <span class="tag">Microsoft Sentinel</span>
+              <span class="tag">AWS</span>
               <span class="tag">Windows Server</span>
               <span class="tag">VMware</span>
               <span class="tag">Citrix</span>
+            </div>
+          </section>
+
+          <section class="skill-card">
+            <h3>Investigation practice</h3>
+            <div class="tags">
+              <a class="textlink" href="https://kc7cyber.com/profile/dsrptionz">KC7 ↗</a> ·
+              <a class="textlink" href="/writeups/kusto-cyber-duty/">Kusto Detective Agency →</a>
             </div>
           </section>
         </div>

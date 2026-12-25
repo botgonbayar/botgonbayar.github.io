@@ -1,0 +1,83 @@
+/* Shared navigation for the Fieldbook pages and long-form readers. */
+header nav a {
+  white-space: nowrap;
+}
+#themeToggle:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--border, var(--line));
+  border-radius: 6px;
+  color: var(--heading, var(--ink));
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+#themeToggle:hover {
+  border-color: currentColor;
+}
+#themeToggle[aria-pressed='true'] .moon,
+#themeToggle[aria-pressed='false'] .sun {
+  display: none;
+}
+@media (max-width: 560px) {
+  header nav {
+    gap: 11px;
+  }
+  header .email {
+    display: none;
+  }
+  #themeToggle:not([hidden]) {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 380px) {
+  header nav,
+  body.reader header:is(.article-topbar, .topbar) nav {
+    gap: 8px;
+  }
+  header .mark::before {
+    margin-right: 3px;
+  }
+}
+@media (max-width: 345px) {
+  header .mark,
+  body.reader header .brand code {
+    font-size: 16px;
+  }
+  header .mark::before {
+    width: 21px;
+  }
+}
+html[data-theme='dark']:has(header.wrap) {
+  background: #0a0e17;
+}
+[data-theme='dark'] :is(header.wrap, .intro, .block, .interior, footer.wrap) {
+  --ink: #fafafa;
+  --quiet: #b6bfce;
+  --blue: #a1b3ff;
+  --paper: #0a0e17;
+  --line: #394252;
+  color: var(--ink);
+}
+[data-theme='dark'] :is(.intro, .block, .interior) .primary:not(:hover) {
+  background: #243fce;
+}
+[data-theme='dark'] #cf-feed,
+[data-theme='dark'] .cf-pipeline div {
+  background: #131d34;
+  border-color: #39496a;
+}
+[data-theme='dark'] .cf-pipeline {
+  border-color: var(--line);
+  background: var(--line);
+}
+[data-theme='dark'] #cf-feed [data-stories] a {
+  border-color: var(--line);
+}
+[data-theme='dark'] #cf-feed [data-live='true'] {
+  color: #73dfb6;
+}

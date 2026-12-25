@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trying to Kill Standing AWS Admin Access | Bat Otgonbayar</title>
 <meta name="description" content="Lab notes from building, breaking, and fixing a 32-resource AWS Just-in-Time access engine at $0.00/month, covering dual-layer SoD, active STS token revocation, and two real IAM bugs.">
+<link rel="canonical" href="https://botgonbayar.github.io/writeups/zsp-jit-aws/">
 <meta name="author" content="Bat Otgonbayar">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/assets/bat.svg">
-<script>
-(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();
-</script>
+<script src="/assets/theme.js"></script>
 <style>
   :root{
     --bg:#0d111a;
@@ -59,16 +58,6 @@
     -webkit-font-smoothing:antialiased;
   }
 
-  .theme-toggle{
-    width:34px;height:34px;border-radius:4px;
-    border:1px solid var(--border);background:transparent;color:var(--text-dim);
-    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
-  }
-  .theme-toggle:hover{color:var(--heading);border-color:var(--heading);}
-  .theme-toggle svg{width:16px;height:16px;}
-  .icon-sun{display:none;}
-  [data-theme="light"] .icon-moon{display:none;}
-  [data-theme="light"] .icon-sun{display:block;}
 
   /* Editorial prose styling */
   .prose{color:var(--text);overflow-wrap:anywhere;}
@@ -237,7 +226,8 @@
   }
 </style>
 <link rel="stylesheet" href="/assets/reading.css">
-</head>
+  <link rel="stylesheet" href="/assets/theme.css" />
+  </head>
 <body class="reader">
 <a class="skip-link" href="#prose">Skip to article</a>
 <div class="progress" id="progress"></div>
@@ -245,20 +235,17 @@
 <header class="topbar">
   <a href="/" aria-label="Bat Otgonbayar home" class="brand"><code>./bɑːt</code><span>Bat Otgonbayar</span></a>
   <nav aria-label="Site">
-    <a href="/">Home</a>
-    <a class="active" aria-current="page" href="/writeups/">Writeups</a>
+    <a href="/#work">Projects</a>
+    <a class="active" aria-current="location" href="/writeups/">Lab notes</a>
     <a href="/about/">About</a>
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
-      <svg class="icon-moon" viewBox="0 0 20 20" fill="currentColor"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-      <svg class="icon-sun" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
-    </button>
+    <button type="button" id="themeToggle" aria-label="Dark mode" aria-pressed="false" hidden></button>
   </nav>
 </header>
 
 <main class="wrap">
   <section class="cover" id="start">
     <div class="summary">
-      <a class="shelf" href="/writeups/">← Writeups</a>
+      <a class="shelf" href="/writeups/">← Lab notes</a>
       <div class="edition">No. 05 &nbsp; / &nbsp; AWS IAM &middot; Terraform &middot; Lab Notes</div>
       <h1>Trying to kill standing AWS admin access</h1>
       <p>I set out to build a $0.00 Just-in-Time access engine in AWS and test whether my own guardrails would actually hold. Two real IAM bugs slowed me down—and ended up teaching me more than the happy path ever would have.</p>
@@ -484,7 +471,7 @@ is not authorized to perform: ec2:DescribeRegions with an explicit deny in an id
       </div>
 
       <nav class="article-foot" aria-label="Article navigation">
-        <a href="/writeups/">← All writeups</a>
+        <a href="/writeups/">← All lab notes</a>
         <a href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noopener">View repository on GitHub ↗</a>
       </nav>
     </article>
@@ -538,15 +525,6 @@ is not authorized to perform: ec2:DescribeRegions with an explicit deny in an id
     var ph = fig.querySelector('.shot-ph');
     if (img && ph && img.getAttribute('src')) ph.style.display = 'none';
   });
-  (function(){
-    var btn = document.getElementById('themeToggle');
-    btn.addEventListener('click', function(){
-      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      var next = isDark ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      try{ localStorage.setItem('theme', next); }catch(e){}
-    });
-  })();
   (function(){
     var box = document.getElementById('lightbox');
     var boxImg = document.getElementById('lightbox-img');

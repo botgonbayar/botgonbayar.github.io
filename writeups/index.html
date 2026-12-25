@@ -3,127 +3,50 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Writeups &amp; tools | Bat Otgonbayar</title>
+    <title>Lab notes | Bat Otgonbayar</title>
     <meta
       name="description"
-      content="Identity labs, security investigations, PowerShell scripts and cloud automation by Bat Otgonbayar."
+      content="Security challenge writeups, detection labs and engineering notes by Bat Otgonbayar. Follow the evidence, queries and decisions behind each investigation."
     />
-    <link
-      rel="icon"
-      href="/assets/bat.svg"
-    />
+    <link rel="icon" href="/assets/bat.svg" />
     <link rel="canonical" href="https://botgonbayar.github.io/writeups/" />
+    <script src="/assets/theme.js"></script>
     <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="stylesheet" href="/assets/theme.css" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap">
       <a class="mark" href="/" aria-label="Bat Otgonbayar home">./bɑːt</a>
       <nav aria-label="Primary">
-        <a href="/#work">Work</a>
-        <a aria-current="page" href="/writeups/">Writeups</a>
+        <a href="/#work">Projects</a>
+        <a aria-current="page" href="/writeups/">Lab notes</a>
         <a href="/about/">About</a>
         <a href="mailto:batotgonbayar@proton.me" class="email">Email me ↗</a>
+        <button type="button" id="themeToggle" aria-label="Dark mode" aria-pressed="false" hidden></button>
       </nav>
     </header>
     <main class="wrap interior" id="main">
-      <div class="reading-head">
-        <div class="eyebrow">Bat Otgonbayar / Field notes</div>
-        <h1>Writeups <span class="accent">&amp; tools</span></h1>
+      <div class="reading-head notes-intro">
+        <div class="eyebrow">Bat Otgonbayar / Fieldbook</div>
+        <h1>Lab <span class="accent">notes</span></h1>
         <p>
-          I document the identity systems I build, the investigations I work through and the scripts I use
-          along the way.
+          I write about the clues I followed, the queries I tested and the mistakes I fixed. Case notes leave
+          out challenge answers.
         </p>
       </div>
-      <div id="topics" role="group" aria-label="Filter by topic" hidden>
-        <button aria-pressed="true">All</button><button>Identity</button><button>Automation</button
-        ><button>Detection</button><button>Live projects</button>
+      <div id="topics" role="group" aria-label="Filter lab notes" hidden>
+        <button type="button" data-topic-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-topic-filter="case" aria-pressed="false">Cases</button>
+        <button type="button" data-topic-filter="lab" aria-pressed="false">Labs</button>
+        <button type="button" data-topic-filter="build" aria-pressed="false">Builds</button>
         <span class="meta" role="status" id="count"></span>
       </div>
-      <section aria-label="All articles and tools" class="archive">
-        <article class="entry" data-topic="Identity">
-          <div><img class="stamp" src="/assets/directory.svg" alt="">
-            <div class="eyebrow">Identity</div>
-            <div class="meta">Dec 2026</div>
-          </div>
+      <section aria-label="Lab notes" class="archive">
+        <article class="entry" data-topic="case">
           <div>
-            <h2><a href="/writeups/zsp-jit-aws/">Eliminating standing AWS admin access with a serverless JIT engine<span aria-hidden="true">→</span></a></h2>
-            <p>32 Terraform resources, dual-layer Separation of Duties, anti-tamper permission boundaries, active STS session invalidation, and two real IAM RCAs at $0.00/month.</p>
-            <div class="meta">AWS IAM · Terraform · Python · PAM</div>
-            <a class="mirror" href="https://github.com/botgonbayar/zsp-jit-aws" target="_blank" rel="noreferrer">View on GitHub ↗</a>
-          </div>
-        </article>
-        <article class="entry" data-topic="Live projects">
-          <div>
-            <div class="eyebrow">Live project</div>
-            <div class="meta">Dec 2026</div>
-          </div>
-          <div>
-            <h2><a href="/writeups/cyberfeed/">Building CyberFeed across 111 public feeds<span aria-hidden="true">→</span></a></h2>
-            <p>How I track the difference between a working feed and a fresh story, and what I learned from checking 134 records.</p>
-            <div class="meta">Threat intelligence · React · Node.js · PostgreSQL</div>
-            <a class="mirror" href="https://www.cyberfeed.tech/" target="_blank" rel="noreferrer">Launch CyberFeed ↗</a>
-          </div>
-        </article>
-        <article class="entry" data-topic="Detection">
-          <div><img class="stamp" src="/assets/signal.svg" alt="">
-            <div class="eyebrow">Detection</div>
-            <div class="meta">Jun 2026</div>
-          </div>
-          <div>
-            <h2>
-              <a href="/writeups/honeypot-sentinel-cloud/"
-                >Building a cloud SIEM honeypot, part 1<span aria-hidden="true">→</span></a
-              >
-            </h2>
-            <p>
-              What 26,066 failed logons revealed about one exposed Windows VM, including a detail that changed
-              how I interpreted the logs.
-            </p>
-            <div class="meta">Microsoft Sentinel · KQL</div>
-          </div>
-        </article>
-        <article class="entry" data-topic="Identity">
-          <div>
-            <div class="eyebrow">Identity</div>
-            <div class="meta">Jul 2025</div>
-          </div>
-          <div>
-            <h2>
-              <a
-                href="https://medium.com/@botgonbayar/building-secoras-user-base-creating-30-users-ous-and-security-groups-b4a22e2f1d73"
-                >Building Secora’s directory, part 2<span aria-hidden="true">↗</span></a
-              >
-            </h2>
-            <p>
-              How I organized 30 fictional employees into organizational units and security groups, then
-              applied group policies.
-            </p>
-            <div class="meta">Active Directory · Medium</div>
-          </div>
-        </article>
-        <article class="entry" data-topic="Automation">
-          <div>
-            <div class="eyebrow">Automation</div>
-            <div class="meta">Jul 2025</div>
-          </div>
-          <div>
-            <h2>
-              <a
-                href="https://medium.com/@botgonbayar/automatically-save-gmail-attachments-to-dropbox-via-power-automate-f09f9d5c9d12"
-                >Saving Gmail attachments to Google Drive<span aria-hidden="true">↗</span></a
-              >
-            </h2>
-            <p>
-              A flow that checks incoming email, picks out attachments and saves them to Google Drive
-              automatically.
-            </p>
-            <div class="meta">Power Automate · Medium</div>
-          </div>
-        </article>
-        <article class="entry" data-topic="Detection">
-          <div><img class="stamp" src="/assets/cases.svg" alt="">
-            <div class="eyebrow">Detection</div>
+            <img class="stamp" src="/assets/cases.svg" alt="" />
+            <div class="eyebrow">Case / Kusto Detective Agency</div>
             <div class="meta">Jun 2025</div>
           </div>
           <div>
@@ -133,27 +56,88 @@
               >
             </h2>
             <p>
-              How I investigated all ten cases in Azure Data Explorer, with sanitized examples and no
-              challenge spoilers.
+              How I worked through ten cases in Azure Data Explorer, checked my leads and documented the
+              investigation without giving away the answers.
             </p>
-            <div class="meta">Kusto Detective Agency · KQL</div>
+            <div class="meta">KQL · Investigation methodology · Spoiler-free</div>
           </div>
         </article>
-        <article class="entry" data-topic="Identity">
-          <div><img class="stamp" src="/assets/directory.svg" alt="">
-            <div class="eyebrow">Identity</div>
+        <article class="entry" data-topic="lab">
+          <div>
+            <img class="stamp" src="/assets/signal.svg" alt="" />
+            <div class="eyebrow">Lab / Microsoft Sentinel</div>
+            <div class="meta">Jun 2026</div>
+          </div>
+          <div>
+            <h2>
+              <a href="/writeups/honeypot-sentinel-cloud/"
+                >Did anyone get in? Reading 26,066 failed logons<span aria-hidden="true">→</span></a
+              >
+            </h2>
+            <p>
+              I compared logon types, source addresses and successful sign-ins to find out what happened on an
+              exposed Windows VM.
+            </p>
+            <div class="meta">Honeypot · Part 1 · Event ID 4625 · KQL</div>
+          </div>
+        </article>
+        <article class="entry" data-topic="lab">
+          <div>
+            <img class="stamp" src="/assets/directory.svg" alt="" />
+            <div class="eyebrow">Lab / AWS IAM</div>
+            <div class="meta">Dec 2026</div>
+          </div>
+          <div>
+            <h2>
+              <a href="/writeups/zsp-jit-aws/"
+                >What happens when an admin grant expires?<span aria-hidden="true">→</span></a
+              >
+            </h2>
+            <p>
+              Two bugs surfaced when I tested temporary privileges. I traced them through role paths and
+              active sessions, then checked that the fixes held.
+            </p>
+            <div class="meta">Just-in-time access · Terraform · AWS STS</div>
+            <a class="mirror" href="https://github.com/botgonbayar/zsp-jit-aws">View on GitHub ↗</a>
+          </div>
+        </article>
+        <article class="entry" data-topic="build">
+          <div>
+            <img class="stamp" src="/assets/signal.svg" alt="" />
+            <div class="eyebrow">Build / CyberFeed</div>
+            <div class="meta">Dec 2026</div>
+          </div>
+          <div>
+            <h2>
+              <a href="/writeups/cyberfeed/"
+                >A feed is online. Are the stories fresh?<span aria-hidden="true">→</span></a
+              >
+            </h2>
+            <p>
+              I compared 134 records with three original sources and separated the time I polled a feed from
+              the time a story was published.
+            </p>
+            <div class="meta">Threat intelligence · React · PostgreSQL</div>
+            <a class="mirror" href="https://www.cyberfeed.tech/">Launch CyberFeed ↗</a>
+          </div>
+        </article>
+        <article class="entry" data-topic="lab">
+          <div>
+            <img class="stamp" src="/assets/directory.svg" alt="" />
+            <div class="eyebrow">Lab / Secora</div>
             <div class="meta">Jan 2025</div>
           </div>
           <div>
             <h2>
               <a href="/writeups/ad-lab-part1/"
-                >Building an Active Directory home lab, part 1<span aria-hidden="true">→</span></a
+                >Building a domain from scratch<span aria-hidden="true">→</span></a
               >
             </h2>
             <p>
-              How I built the first domain controller for Secora on an isolated Windows Server 2025 network.
+              I set up an isolated Windows Server 2025 domain to test how group membership changes employee
+              access.
             </p>
-            <div class="meta">Windows Server · VMware</div>
+            <div class="meta">Active Directory · Part 1 · VMware</div>
             <a
               class="mirror"
               href="https://medium.com/@botgonbayar/part-1-setting-up-active-directory-c59677048c92"
@@ -161,25 +145,44 @@
             >
           </div>
         </article>
-        <article class="entry" data-topic="Automation">
+        <article class="entry" data-topic="lab">
           <div>
-            <div class="eyebrow">Automation</div>
-            <div class="meta">Scripts</div>
+            <img class="stamp" src="/assets/directory.svg" alt="" />
+            <div class="eyebrow">Lab / Secora</div>
+            <div class="meta">Jul 2025</div>
           </div>
           <div>
             <h2>
-              <a href="https://github.com/botgonbayar/Active-Directory-Series/tree/main/scripts"
-                >PowerShell for Active Directory<span aria-hidden="true">↗</span></a
+              <a
+                href="https://medium.com/@botgonbayar/building-secoras-user-base-creating-30-users-ous-and-security-groups-b4a22e2f1d73"
+                >Organizing 30 users into groups<span aria-hidden="true">↗</span></a
               >
             </h2>
             <p>
-              Tools for provisioning accounts in bulk, finding inactive users and checking file permissions.
+              I mapped fictional employees to organizational units and security groups, then applied group
+              policies.
             </p>
-            <div class="meta">Active Directory · GitHub</div>
+            <div class="meta">Active Directory · Part 2 · Medium</div>
+          </div>
+        </article>
+        <article class="entry" data-topic="build">
+          <div>
+            <img class="stamp" src="/assets/cases.svg" alt="" />
+            <div class="eyebrow">Build / Power Automate</div>
+            <div class="meta">Jul 2025</div>
+          </div>
+          <div>
+            <h2>
+              <a
+                href="https://medium.com/@botgonbayar/automatically-save-gmail-attachments-to-dropbox-via-power-automate-f09f9d5c9d12"
+                >Saving Gmail attachments to Google Drive<span aria-hidden="true">↗</span></a
+              >
+            </h2>
+            <p>The flow I used to check incoming mail, pick out attachments and file them automatically.</p>
+            <div class="meta">Workflow automation · Medium</div>
           </div>
         </article>
       </section>
-      <a class="lab-link" href="/#secora"><span>Try the Secora access review</span><span>→</span></a>
     </main>
     <footer class="wrap">
       <h2>Get in touch</h2>

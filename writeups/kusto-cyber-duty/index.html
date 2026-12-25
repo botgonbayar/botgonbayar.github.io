@@ -38,17 +38,7 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 
-<script>
-// set theme before paint to avoid flash
-(function(){
-  try{
-    var t=localStorage.getItem('theme');
-    if(t==='light'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)){
-      document.documentElement.setAttribute('data-theme','light');
-    }
-  }catch(e){}
-})();
-</script>
+<script src="/assets/theme.js"></script>
 
 <style>
   :root{
@@ -155,30 +145,8 @@
     color:var(--accent);
   }
 
-  .theme-toggle{
-    margin-left:4px;
-    width:34px;
-    height:34px;
-    border-radius:8px;
-    border:1px solid var(--border);
-    background:transparent;
-    color:var(--text-dim);
-    cursor:pointer;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    transition:all .2s;
-  }
 
-  .theme-toggle:hover{
-    color:var(--heading);
-    border-color:var(--text-faint);
-  }
 
-  .theme-toggle svg{width:17px;height:17px;}
-  .icon-sun{display:none;}
-  [data-theme="light"] .icon-moon{display:none;}
-  [data-theme="light"] .icon-sun{display:block;}
 
   /* ---------- reading progress ---------- */
   .progress{
@@ -1026,9 +994,6 @@
       font-size:14px;
     }
 
-    .theme-toggle{
-      margin-left:0;
-    }
 
     .article-header{
       padding:34px 0 30px;
@@ -1115,7 +1080,8 @@
 
 </style>
 <link rel="stylesheet" href="/assets/reading.css">
-</head>
+  <link rel="stylesheet" href="/assets/theme.css" />
+  </head>
 
 <body class="reader">
 <a class="skip-link" href="#prose">Skip to article</a>
@@ -1124,20 +1090,17 @@
 <header class="topbar">
   <a href="/" aria-label="Bat Otgonbayar home" class="brand"><code>./bɑːt</code><span>Bat Otgonbayar</span></a>
   <nav aria-label="Site">
-    <a href="/">Home</a>
-    <a class="active" aria-current="page" href="/writeups/">Writeups</a>
+    <a href="/#work">Projects</a>
+    <a class="active" aria-current="location" href="/writeups/">Lab notes</a>
     <a href="/about/">About</a>
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
-      <svg class="icon-moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-      <svg class="icon-sun" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
-    </button>
+    <button type="button" id="themeToggle" aria-label="Dark mode" aria-pressed="false" hidden></button>
   </nav>
 </header>
 
 <main class="wrap">
   <section class="cover" id="start">
    <div class="summary">
-   <a class="shelf" href="/writeups/">← Writeups</a>
+   <a class="shelf" href="/writeups/">← Lab notes</a>
    <div class="edition">No. 02 &nbsp; / &nbsp; Kusto Detective Agency / KQL</div>
    <h1>Call of the Cyber Duty</h1><p>Ten cases, one investigation workflow. Here’s how I used KQL to follow the evidence without giving away the solutions.</p>
    <div class="credit"><a href="/about/">Bat Otgonbayar</a> &nbsp; / &nbsp; June 2025 · 10 cases</div>
@@ -1593,7 +1556,7 @@
         <div class="article-foot">
           <nav class="foot-nav" aria-label="Article navigation">
             <a href="/writeups/honeypot-sentinel-cloud/">← Sentinel Honeypot</a>
-            <a href="/writeups/">All writeups →</a>
+            <a href="/writeups/">All lab notes →</a>
           </nav>
         </div>
       </div>
@@ -1641,29 +1604,6 @@
   if (window.hljs) {
     hljs.highlightAll();
   }
-
-  // Theme toggle
-  (function(){
-    const root = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-
-    function syncThemeColor(){
-      if(!metaTheme) return;
-      metaTheme.setAttribute('content', root.getAttribute('data-theme') === 'light' ? '#fbfbfc' : '#0a0e17');
-    }
-
-    if(btn){
-      btn.addEventListener('click', () => {
-        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        root.setAttribute('data-theme', next);
-        try { localStorage.setItem('theme', next); } catch(e) {}
-        syncThemeColor();
-      });
-    }
-
-    syncThemeColor();
-  })();
 
   // Copy buttons for code blocks
   (function(){

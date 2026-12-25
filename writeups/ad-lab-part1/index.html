@@ -7,21 +7,7 @@
     <title>Building an Active Directory Home Lab - Part 1 | Bat Otgonbayar</title>
     <link rel="canonical" href="https://botgonbayar.github.io/writeups/ad-lab-part1/">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-    <script>
-/* Set theme before paint to avoid a flash. */
-(function () {
-  try {
-    var saved = localStorage.getItem('theme');
-    if (saved === 'light' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
-      document.documentElement.setAttribute('data-theme', 'light');
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
-  } catch (e) {
-    document.documentElement.setAttribute('data-theme', 'dark');
-  }
-})();
-</script>
+    <script src="/assets/theme.js"></script>
     <style>
         * {
             margin: 0;
@@ -607,34 +593,9 @@ footer,
 }
 
 /* Theme toggle */
-.theme-toggle {
-  margin-left: 4px;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-dim);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: all .2s;
-}
 
-.theme-toggle:hover {
-  color: var(--heading);
-  border-color: var(--text-faint);
-}
 
-.theme-toggle svg {
-  width: 17px;
-  height: 17px;
-}
 
-.icon-sun { display: none; }
-[data-theme="light"] .icon-moon { display: none; }
-[data-theme="light"] .icon-sun { display: block; }
 
 /* Light/dark overrides for the older AD article styles */
 header,
@@ -751,25 +712,23 @@ footer {
 
 </style>
 <link rel="stylesheet" href="/assets/reading.css">
-</head>
+  <link rel="stylesheet" href="/assets/theme.css" />
+  </head>
 <body class="reader">
     <div class="progress" id="progress"></div>
         <a class="skip-link" href="#prose">Skip to article</a><header class="article-topbar">
             <a class="brand" aria-label="Bat Otgonbayar home" href="/"><code>./bɑːt</code><span>Bat Otgonbayar</span></a>
             <nav aria-label="Site">
-                <a href="/">Home</a>
-                <a class="active" aria-current="page" href="/writeups/">Writeups</a>
+                <a href="/#work">Projects</a>
+                <a class="active" aria-current="location" href="/writeups/">Lab notes</a>
                 <a href="/about/">About</a>
-                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
-                    <svg class="icon-moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                    <svg class="icon-sun" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
-                </button>
+                <button type="button" id="themeToggle" aria-label="Dark mode" aria-pressed="false" hidden></button>
             </nav>
         </header>
 
 <main class="wrap"><section class="cover" id="start">
    <div class="summary">
-   <a class="shelf" href="/writeups/">← Writeups</a>
+   <a class="shelf" href="/writeups/">← Lab notes</a>
    <div class="edition">No. 01 &nbsp; / &nbsp; Secora / Active Directory</div>
    <h1>Building a domain from scratch</h1><p>Before I could test a single access rule, Secora needed a directory. I built the first domain controller with Windows Server 2025 and VMware Workstation Pro.</p>
    <div class="credit"><a href="/about/">Bat Otgonbayar</a> &nbsp; / &nbsp; January 2025 · Part 1</div>
@@ -818,22 +777,22 @@ footer {
                 <ol>
                     <li>Open VMware Workstation Pro and click <strong>Create a New Virtual Machine</strong></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/2.png">
+                    <img src="/images/writeups/ad-lab-part1/2.png" alt="VMware Workstation Pro 17 home screen with Create a New Virtual Machine highlighted">
                     <li>Select <strong>Typical (recommended)</strong> and click Next</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/3.png">
+                    <img src="/images/writeups/ad-lab-part1/3.png" alt="New Virtual Machine Wizard with Typical configuration selected">
                     <li>Choose <strong>"I will install the operating system later"</strong></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/4.png">
+                    <img src="/images/writeups/ad-lab-part1/4.png" alt="Guest installation set to install the operating system later">
                     <li>Select <strong>Microsoft Windows</strong> → <strong>Windows Server 2025</strong></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/5.png">
+                    <img src="/images/writeups/ad-lab-part1/5.png" alt="Microsoft Windows guest selected with the Windows Server version list open">
                     <li>Name your VM (e.g., <code>Secora-DC01</code>) and choose a location</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/6.png">
+                    <img src="/images/writeups/ad-lab-part1/6.png" alt="VM name and storage location for Secora-DC01">
                     <li>Set the disk size to <strong>40 GB</strong> and store as a single file</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/7.png">
+                    <img src="/images/writeups/ad-lab-part1/7.png" alt="Disk capacity set to 40 GB with a single virtual disk file">
                 </ol>
 
                 <div class="info-box">
@@ -843,7 +802,7 @@ footer {
                 <h3>Step 2: Configure Hardware Settings</h3>
                 <p>Click <strong>Customize Hardware</strong> and configure the following:</p>
                 <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/8.png">
+                    <img src="/images/writeups/ad-lab-part1/8.png" alt="Virtual machine memory allocation in the hardware settings">
                 <ul>
                     <li><strong>Memory:</strong> 2 GB (4 GB recommended)</li>
                     <li><strong>Processors:</strong> 2 cores</li>
@@ -854,7 +813,7 @@ footer {
 
                 <p>For our Secora lab, we're using <strong>Host-Only</strong> networking with the following setup:</p>
                 <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/10.png">
+                    <img src="/images/writeups/ad-lab-part1/10.png" alt="Network adapter set to host-only mode">
                 <ul>
                     <li><strong>Subnet IP:</strong> 192.168.100.0/24</li>
                     <li><strong>Domain Controller (Secora-DC01):</strong> 192.168.100.10</li>
@@ -867,7 +826,7 @@ footer {
                 <ol>
                     <li>Navigate to <strong>Edit</strong> → <strong>Virtual Network Editor</strong> → <strong>Change Settings</strong> → "Yes"</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/9.png">
+                    <img src="/images/writeups/ad-lab-part1/9.png" alt="Host-only network and subnet settings in Virtual Network Editor">
                     <li>Click on type <strong>"Host-Only"</strong></li>
                     <li>Verify the subnet IP is <code>192.168.100.0</code></li>
                 </ol>
@@ -884,20 +843,20 @@ footer {
                 </div>
                 <p>Click <strong>Close</strong>, then <strong>Finish</strong> to create the VM.</p>
                 <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/11.png">
+                    <img src="/images/writeups/ad-lab-part1/11.png" alt="Virtual machine configuration summary before finishing setup">
 
                 <h3>Step 3: Install Windows Server 2025</h3>
 
                 <ol>
                     <li>Power on the VM and press any key to boot from the ISO</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/12.png">
+                    <img src="/images/writeups/ad-lab-part1/12.png" alt="Secora-DC01 hardware summary and power-on control">
                     <li>If prompted with boot options, select <strong>"Boot Normally"</strong> and press any key immediately</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/13.png">
+                    <img src="/images/writeups/ad-lab-part1/13.png" alt="Boot Manager with Boot normally highlighted">
                     <li>In the setup wizard, choose <strong>"Install Windows Server"</strong> and click Next</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/14.png">
+                    <img src="/images/writeups/ad-lab-part1/14.png" alt="Windows Server setup with the install option selected">
                     <li>Accept the license terms</li>
                     <li>Select these options:
                         <ul>
@@ -906,42 +865,42 @@ footer {
                         </ul>
                     </li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/15.png">
+                    <img src="/images/writeups/ad-lab-part1/15.png" alt="Windows Server image selection with Desktop Experience highlighted">
                     <li>Use the unallocated space and click Next on the drive window</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/16.png">
+                    <img src="/images/writeups/ad-lab-part1/16.png" alt="Unallocated disk space selected for Windows Server">
                     <li>Click <strong>Install</strong> to begin</li>
                 </ol>
 
                 <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/17.png">
+                    <img src="/images/writeups/ad-lab-part1/17.png" alt="Ready to install screen showing the selected Windows Server edition">
                 <p>Allow the installation to complete. When prompted, set a password for the built-in Administrator account.</p>
                 <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/18.png">
+                    <img src="/images/writeups/ad-lab-part1/18.png" alt="Windows Server installation progress">
                 <div class="info-box">
                     <p><strong>Security Note:</strong> The built-in administrator account will be disabled later. Disabling the default Administrator account adds an extra layer of protection against brute-force or lateral movement attacks, as attackers often target this account by default.</p>
                 </div>
 
                 <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/19.png">
+                    <img src="/images/writeups/ad-lab-part1/19.png" alt="Administrator password setup with both entries masked">
                 <p>The VM will restart. Log in with the password you just created.</p>
                 <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/20.png">
+                    <img src="/images/writeups/ad-lab-part1/20.png" alt="Administrator sign-in screen after the restart">
                 <h2 id="setup">Initial Configuration</h2>
                     
                 <h3>Step 4: Set a Static IP Address</h3>
                 <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/21.png">
+                    <img src="/images/writeups/ad-lab-part1/21.png" alt="Server Manager dashboard after signing in">
                 <p>To ensure Active Directory doesn't rely on DHCP, we'll set a static IP address and point the DNS server to the DC itself.</p>
 
                 <ol>
                     <li>Go to <strong>Settings</strong> → <strong>Network & Internet</strong> → <strong>Ethernet</strong></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/22.png">
+                    <img src="/images/writeups/ad-lab-part1/22.png" alt="Ethernet settings with Edit highlighted beside IP assignment">
                     <li>Click <strong>IP assignment</strong> → <strong>Edit</strong></li>
                     <li>Configure the following:
                         <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/23.png">
+                    <img src="/images/writeups/ad-lab-part1/23.png" alt="Manual IPv4 address, subnet mask and gateway fields">
                         <ul>
                             <li><strong>IP:</strong> 192.168.100.10</li>
                             <li><strong>Subnet:</strong> 255.255.255.0</li>
@@ -960,7 +919,7 @@ footer {
 
                 <ol>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/24.png">
+                    <img src="/images/writeups/ad-lab-part1/24.png" alt="System information showing the computer name Secora-DC01">
                     <li>Go to <strong>System</strong> → <strong>About</strong> (scroll to bottom)</li>
                     <li>Click <strong>Rename this PC</strong></li>
                     <li>Enter: <code>Secora-DC01</code></li>
@@ -975,21 +934,21 @@ footer {
                     <li>Open <strong>Server Manager</strong></li>
                     <li>Click <strong>Manage</strong> (top right) → <strong>Add Roles and Features</strong></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/25.png">
+                    <img src="/images/writeups/ad-lab-part1/25.png" alt="Server Manager dashboard pointing to the Manage menu">
                     <li>Click <strong>Next</strong> on the "Before you begin" page</li>
                     <li>Keep <strong>"Role-based or feature-based installation"</strong> checked, click Next</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/26.png">
+                    <img src="/images/writeups/ad-lab-part1/26.png" alt="Role-based or feature-based installation selected in the wizard">
                     <li>Select the local server: <code>Secora-DC01</code></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/27.png">
+                    <img src="/images/writeups/ad-lab-part1/27.png" alt="Destination server selected from the server pool">
                     <li>Under <strong>Server Roles</strong>, check <strong>Active Directory Domain Services</strong></li>
                     <li>Click <strong>"Add Features"</strong> when prompted</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/28.png">
+                    <img src="/images/writeups/ad-lab-part1/28.png" alt="Required management tools and features for Active Directory Domain Services">
                     <li>Click Next through the wizard and click <strong>Install</strong></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/29.png">
+                    <img src="/images/writeups/ad-lab-part1/29.png" alt="Active Directory Domain Services installation progress">
                 </ol>
 
                 <div class="info-box">
@@ -1001,11 +960,11 @@ footer {
                 <ol>
                     <li>When installation completes, click <strong>"Promote this server to a domain controller"</strong></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/30.png">
+                    <img src="/images/writeups/ad-lab-part1/30.png" alt="Server Manager notification to promote the server to a domain controller">
                     <li>Choose <strong>"Add a new forest"</strong></li>
                     <li>Enter root domain name: <code>secora.local</code></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/31.png">
+                    <img src="/images/writeups/ad-lab-part1/31.png" alt="Deployment configuration for a new forest and root domain">
                 </ol>
 
                 <div class="info-box">
@@ -1015,7 +974,7 @@ footer {
                 <ol start="4">
                     <li>Keep the default settings and set a <strong>DSRM password</strong> (you can use the same as your Administrator password for simplicity)</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/32.png">
+                    <img src="/images/writeups/ad-lab-part1/32.png" alt="Domain controller options and masked Directory Services Restore Mode password">
                 </ol>
 
                 <div class="info-box">
@@ -1025,11 +984,11 @@ footer {
                 <ol start="5">
                     <li>Click Next through DNS and NetBIOS settings</li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/33.png">
+                    <img src="/images/writeups/ad-lab-part1/33.png" alt="NetBIOS domain name in the additional options step">
                     <li>You'll see a warning about DNS delegation — ignore it (this appears because we're creating a new forest, not joining an existing one)</li>
                     <li>Confirm prerequisites are met and click <strong>Install</strong></li>
                     <div class="article-content">
-                    <img src="/images/writeups/ad-lab-part1/34.png">
+                    <img src="/images/writeups/ad-lab-part1/34.png" alt="Prerequisites check results before domain controller installation">
                 </ol>
 
                 <p>The server will restart automatically. Log in as <code>SECORA\Administrator</code>.</p>
@@ -1069,7 +1028,7 @@ footer {
             <nav class="article-nav">
                 <a href="/writeups/" class="nav-link">
                     <span class="nav-label">← ARCHIVE</span>
-                    <span class="nav-title">All writeups</span>
+                    <span class="nav-title">All lab notes</span>
                 </a>
                 <a href="https://medium.com/@botgonbayar/building-secoras-user-base-creating-30-users-ous-and-security-groups-b4a22e2f1d73" class="nav-link" style="text-align: right;">
                     <span class="nav-label">NEXT →</span>
@@ -1129,30 +1088,7 @@ footer {
             }
         });
     </script>
-<script>
-/* AD article theme toggle */
-(function () {
-  const root = document.documentElement;
-  const btn = document.getElementById('themeToggle');
 
-  if (!btn) {
-    console.warn('Theme toggle button not found.');
-    return;
-  }
-
-  function setTheme(theme) {
-    root.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem('theme', theme);
-    } catch (e) {}
-  }
-
-  btn.addEventListener('click', function () {
-    const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-    setTheme(current === 'light' ? 'dark' : 'light');
-  });
-})();
-</script>
 <script src="/assets/reader.js"></script>
 </body>
 </html>

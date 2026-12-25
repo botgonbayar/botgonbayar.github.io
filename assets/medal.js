@@ -50,11 +50,27 @@
       streak: streak + (streak === 1 ? ' day' : ' days'), hours: format(hours) + ' h'
     };
     document.querySelectorAll('[data-stat]').forEach(el => { el.textContent = values[el.dataset.stat]; });
-    const date = new Date(at).toLocaleDateString('en-US', {
-      timeZone: 'America/Denver', month: 'short', day: 'numeric', year: 'numeric'
-    });
+    // The profile supplies a rank but no current player count for a new percentile.
     const stamp = section.querySelector('#sync-time');
-    if (rank !== 544 || at !== 1798198487785) stamp.textContent = 'KC7 snapshot · ' + date;
+    if (rank !== 544 || at !== 1798198487785) stamp.replaceChildren();
+    else stamp.querySelector('span')?.remove();
+    const time = document.createElement('time');
+    const date = new Date(at);
+    time.dateTime = date.toISOString();
+    time.title = date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+    stamp.append(time);
+    function refreshAge() {
+      const minutes = Math.max(0, Math.floor((Date.now() - at) / 60000));
+      const relative = new Intl.RelativeTimeFormat('en-US');
+      let age = 'just now';
+      if (minutes >= 10080) age = date.toLocaleDateString('en-US', { dateStyle: 'medium' });
+      else if (minutes >= 1440) age = relative.format(-Math.floor(minutes / 1440), 'day');
+      else if (minutes >= 60) age = relative.format(-Math.floor(minutes / 60), 'hour');
+      else if (minutes) age = relative.format(-minutes, 'minute');
+      time.textContent = 'Updated ' + age;
+    }
+    refreshAge();
+    setInterval(refreshAge, 60000);
     section.querySelector('#distance').textContent = rank <= 500 ? '★ Top 500 reached'
       : format(rank - 500) + (rank === 501 ? ' place' : ' places') + ' to the Top 500';
     if (rank > 500) return;

@@ -1,0 +1,41 @@
+.notes-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 27%);
+  align-items: center;
+  gap: 5%;
+}
+.book-bat {
+  width: min(100%, 227px);
+  aspect-ratio: 620/562;
+  justify-self: center;
+  background: url("portraits/reader.webp") center / contain no-repeat;
+  filter: drop-shadow(0 6px 5px #25224418);
+}
+[data-theme="dark"] .book-bat {
+  background-image: url("portraits/reader-night.webp");
+  filter: drop-shadow(0 5px 10px #0004);
+}
+.note-credit {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  line-height: 1.55;
+}
+.note-credit img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  background: #ebedf8;
+  padding: 2px 1px 0;
+  box-sizing: border-box;
+}
+[data-theme="dark"] .note-credit img {background: #474a70;}
+@media (max-width: 650px) {
+  .notes-intro {display:block; position:relative;}
+  .notes-copy h1 {font-size:clamp(33px,10.6vw,61px);margin:24px 0 26px;}
+  .book-bat {width:min(23%,125px);position:absolute;top:clamp(32px,9vw,50px);right:1%;}
+  .note-credit {gap:9px;}
+  .note-credit img {width:38px;height:38px;}
+}

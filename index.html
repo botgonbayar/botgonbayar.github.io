@@ -31,7 +31,9 @@
       </style></noscript
     >
     <link rel="stylesheet" href="/assets/theme.css" />
-  <link rel="stylesheet" href="/assets/hello.css"></head>
+  <link rel="stylesheet" href="/assets/hello.css">  <link rel="stylesheet" href="/assets/medal.css" />
+    <script defer src="/assets/medal.js"></script>
+  </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap">
@@ -59,7 +61,7 @@
             <a href="https://www.giac.org/certified-professional/Bat-Otgonbayar/249775">GCIH</a>
             <a href="https://learn.microsoft.com/api/credentials/share/en-us/batorgil/CCCB266BBBE70127?sharingId=8DD8699F73824EBC">SC-200</a>
             <a href="https://learn.microsoft.com/api/credentials/share/en-us/batorgil/97888B3F00375EFF?sharingId=8DD8699F73824EBC">SC-300</a>
-            <a href="#kc7">KC7 #544 · Top 0.4% ↓</a>
+            <a href="#kc7">KC7 <span data-stat="rank">#544</span> ↓</a>
           </p>
           <div class="links">
             <a class="primary" href="#work">View projects <span>↓</span></a
@@ -229,22 +231,31 @@
         </div>
         <div class="featured study">
           <div>
-            <div class="eyebrow">dsrptionz &nbsp; / &nbsp; Level 44</div>
+            <div class="eyebrow">dsrptionz &nbsp; / &nbsp; Level <span data-stat="level">44</span></div>
             <p>I investigate simulated intrusions modeled on real attack campaigns, including tactics used by
               advanced persistent threats (APTs). I use KQL to trace activity across accounts, endpoints and
               network logs, reconstruct the attack timeline and identify which systems were affected.</p>
             <dl class="score">
-              <div><dt>Global rank</dt><dd>#544</dd></div>
-              <div><dt>Questions solved</dt><dd>1K+</dd></div>
-              <div><dt>Points</dt><dd>46,994</dd></div>
+              <div><dt>Global rank</dt><dd data-stat="rank">#544</dd></div>
+              <div><dt>Questions solved</dt><dd data-stat="questions">1K+</dd></div>
+              <div><dt>Points</dt><dd data-stat="points">46,994</dd></div>
             </dl>
-            <p class="meta">Top 0.4% of 150K+ players <span>Dec 2026 snapshot</span></p>
+            <dl class="extras">
+              <div><dt>Investigations</dt><dd data-stat="cases">22</dd></div>
+              <div><dt>Badges</dt><dd data-stat="badges">23</dd></div>
+              <div><dt>Longest streak</dt><dd data-stat="streak">82 days</dd></div>
+              <div><dt>Play time</dt><dd data-stat="hours">234.4 h</dd></div>
+            </dl>
+            <p class="meta" id="sync-time">Top 0.4% of 150K+ players <span>Dec 25, 2026 snapshot</span></p>
             <a class="textlink" href="https://kc7cyber.com/profile/dsrptionz">View my KC7 profile ↗</a>
           </div>
-          <div class="clay" data-scene="kc7">
+          <div class="milestone"><div class="clay" data-scene="kc7">
             <span role="img" aria-label="A bat in a brown hat follows clues with a magnifying glass."></span>
             <video muted playsinline preload="none" aria-hidden="true"></video>
             <button type="button" aria-label="Play KC7 animation" hidden></button>
+          </div>
+          <div class="progress-note"><span id="distance">44 places to the Top 500</span><button type="button" id="celebrate">Preview celebration ▷</button></div>
+          <div class="cheer" role="group" aria-label="Top 500 milestone celebration" hidden><video playsinline muted></video><button type="button" aria-label="Close celebration">×</button></div>
           </div>
         </div>
       </section>
@@ -325,7 +336,7 @@
           </a>
           <a href="https://kc7cyber.com/profile/dsrptionz">
             <span>KC7 public profile</span>
-            #544 of 150,000+ · Top 0.4% (snapshot)
+            Global rank <b data-stat="rank">#544</b> · <b data-stat="points">46,994</b> points
           </a>
           <a href="https://learn.microsoft.com/api/credentials/share/en-us/batorgil/B6C0CB7731DF1205?sharingId=8DD8699F73824EBC">
             <span>Microsoft SC-900</span>

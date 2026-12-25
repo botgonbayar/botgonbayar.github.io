@@ -1,0 +1,16 @@
+#kc7 .featured{grid-template-columns:1.22fr 1fr;gap:5%}
+#kc7 .score{margin-bottom:18px;justify-content:space-between}
+.extras{display:grid;grid-template-columns:repeat(2,1fr);column-gap:6%;margin:0 0 16px}
+.extras div,.progress-note{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.extras div{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.extras dt{color:var(--quiet)}
+.extras dd{margin:0;font-weight:600}
+.milestone{position:relative;max-width:560px;width:100%;justify-self:center}
+.progress-note{font-size:14px;margin-top:10px}
+.progress-note button{font:inherit;color:var(--blue);text-decoration:underline;text-underline-offset:4px;padding:4px 0;cursor:pointer}
+.cheer{position:absolute;inset:0 0 auto;aspect-ratio:2;background:center/cover url("cheer-day.webp");border-radius:4px;overflow:hidden}
+[data-theme="dark"] .cheer{background-image:url("cheer-night.webp")}
+.cheer video{width:100%;height:100%}
+.cheer button{position:absolute;right:5px;top:5px;width:34px;height:34px;border-radius:50%;background:#111b;color:white;font-size:22px}
+@media(max-width:900px){#kc7 .featured{grid-template-columns:1fr;gap:28px}.milestone{justify-self:start}}
+@media(max-width:520px){.extras div{display:block;font-size:14px}.extras dd{font-size:18px}.progress-note{font-size:13px}#kc7 .score{gap:6px}}

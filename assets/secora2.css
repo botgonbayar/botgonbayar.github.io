@@ -1,0 +1,9 @@
+.cf-layout pre {max-width:100%;white-space:pre;overflow:auto;background:#0d192c;border:1px solid var(--line);padding:18px;border-radius:7px;margin:20px 0 24px;color:#c5dbff;font:500 14px/1.65 var(--mono);tab-size:4}
+.cf-layout code{font:inherit}
+.cf-layout p code{font:500 .88em var(--mono);color:#c5dbff;overflow-wrap:anywhere}
+.cf-layout table{width:100%;text-align:left;border-collapse:collapse;margin:25px 0;font-size:16px}
+.cf-layout caption{text-align:left;color:var(--blue);font:500 13px/1.6 var(--mono);padding-bottom:10px}
+.cf-layout th,.cf-layout td{border-bottom:1px solid var(--line);padding:9px 6px 9px 0}
+.cf-layout th{font-weight:600}
+.cf-layout article{min-width:0;width:100%}
+@media(max-width:540px){.cf-layout table{font-size:13px;table-layout:fixed}.cf-layout td{overflow-wrap:anywhere}.cf-layout th:last-child{width:39%}.cf-layout pre{font-size:12px;padding:12px}}

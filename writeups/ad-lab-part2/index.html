@@ -1,0 +1,136 @@
+<!doctype html>
+<html data-theme="dark" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secora Active Directory lab, Part 2 — Users and groups | Bat Otgonbayar</title>
+<meta name="description" content="How I organized Secora’s Active Directory domain, created 13 security groups and verified 11 lab accounts using PowerShell.">
+<link rel="stylesheet" href="/assets/secora2.css">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/assets/gmail.css">
+<link rel="icon" href="/assets/bat.svg">
+<script src="/assets/theme.js?v=deep"></script>
+    <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/cyberfeed.css">
+<script src="/assets/reader.js" defer></script>
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <link rel="stylesheet" href="/assets/notebook.css" />
+    <link rel="stylesheet" href="/assets/tide.css?v=2">
+  <script defer src="/assets/tide.js?v=3"></script>
+</head>
+<body id="start">
+<div class="cf-progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+<a class="mark" href="/" aria-label="Bat Otgonbayar home">./bɑːt</a>
+<nav aria-label="Primary">
+<a href="/#work">Projects</a><a aria-current="location" href="/writeups/">Lab notes</a><a href="/about/">About</a><a class="email" href="mailto:batotgonbayar@proton.me">Email me ↗</a>
+      </nav></header>
+<main class="wrap interior" id="main">
+<div class="reading-head">
+
+
+<div class="eyebrow note-credit"><img src="/assets/portraits/directory.webp" width="42" height="42" alt=""><span>Bat Otgonbayar / Secora · Part 2 · 22&nbsp;Jul&nbsp;2025</span></div>
+<h1>Organizing Secora’s <span class="accent">users and groups.</span></h1>
+<p>Mike works in IT. So does the help desk team. Should their accounts have the same access? I used a fictional company to work through that question in Active Directory, then checked the answers in PowerShell.</p>
+<div class="links"><a class="textlink" href="/writeups/ad-lab-part1/">← Part 1 · Domain setup</a><a class="textlink" href="/writeups/">Lab notes</a></div>
+</div>
+<div class="cf-layout">
+<aside class="toc" aria-label="Chapters"><div class="eyebrow">In this writeup</div><a href="#design">01 / Directory design</a><a href="#structure">02 / Building the OUs</a><a href="#tiers">03 / Admin tiers</a><a href="#groups">04 / Security groups</a><a href="#accounts">05 / User accounts</a><a href="#verification">06 / Verification</a></aside>
+<details class="toc-mobile"><summary>In this writeup</summary><a href="#design">01 / Directory design</a><a href="#structure">02 / Building the OUs</a><a href="#tiers">03 / Admin tiers</a><a href="#groups">04 / Security groups</a><a href="#accounts">05 / User accounts</a><a href="#verification">06 / Verification</a></details>
+<article>
+<section id="design"><h2>Where should an account live?</h2>
+<p>In <a href="/writeups/ad-lab-part1/">Part 1</a>, I brought up a Windows Server 2025 domain controller for <code>secora.local</code>. For this build I used VMware Workstation, a Windows 11 Enterprise client and an isolated lab network.</p>
+<p>I wanted to answer two questions about every account. Where does it belong in the directory? Which groups should it join? An organizational unit (OU) gives me a place to delegate administration and scope policies. Security groups let me assign access across those boundaries.</p>
+<p>I put the company under a single <strong>Secora Corp</strong> OU so I could distinguish my lab objects from the built-in domain containers. Here’s the layout I worked from.</p>
+<pre aria-label="Planned directory tree">secora.local
+└─ Secora Corp
+   ├─ Users
+   │  ├─ Administrators
+   │  ├─ IT Staff
+   │  ├─ Management
+   │  ├─ Finance
+   │  ├─ HR
+   │  ├─ Sales
+   │  └─ General Staff
+   ├─ Computers
+   │  ├─ Servers
+   │  ├─ Workstations
+   │  └─ Laptops
+   ├─ Groups
+   │  └─ Security Groups
+   ├─ Service Accounts
+   └─ Resources</pre>
+<p>My original design also allowed for distribution lists, shared folders and more specific workstation policies. I started with the branches I could verify in the lab.</p></section>
+<section id="structure"><h2>One OU by hand, the rest in PowerShell</h2>
+<p>In Server Manager, I opened <strong>Tools → Active Directory Users and Computers</strong>. I right-clicked the domain, chose <strong>New → Organizational Unit</strong> and named it <strong>Secora Corp</strong>. I left protection against accidental deletion enabled.</p>
+<details class="evidence"><summary>See the root OU setup</summary><figure><a href="/images/writeups/ad-lab-part2/02.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/02.png" alt="Opening Active Directory Users and Computers." width="755" height="563" loading="lazy"></a><figcaption>Opening Active Directory Users and Computers. <a href="/images/writeups/ad-lab-part2/02.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/ad-lab-part2/03.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/03.png" alt="Creating an organizational unit under the domain." width="752" height="531" loading="lazy"></a><figcaption>Creating an organizational unit under the domain. <a href="/images/writeups/ad-lab-part2/03.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/ad-lab-part2/04.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/04.png" alt="Naming the company OU and protecting it from deletion." width="652" height="432" loading="lazy"></a><figcaption>Naming the company OU and protecting it from deletion. <a href="/images/writeups/ad-lab-part2/04.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/ad-lab-part2/05.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/05.png" alt="Secora Corp appears directly under the domain." width="506" height="307" loading="lazy"></a><figcaption>Secora Corp appears directly under the domain. <a href="/images/writeups/ad-lab-part2/05.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure></details>
+<p>For the remaining OUs I switched to PowerShell ISE. The parent path was the part I wanted to get right. Here’s a shortened version of the loop with a check that skips existing OUs.</p>
+<pre><code>Import-Module ActiveDirectory
+$domain = (Get-ADDomain).DistinguishedName
+$company = "OU=Secora Corp,$domain"
+
+function Add-LabOU($parent, $names) {
+    foreach ($name in $names) {
+        $existing = Get-ADOrganizationalUnit -SearchBase $parent -SearchScope OneLevel -Filter { Name -eq $name }
+        if (-not $existing) {
+            New-ADOrganizationalUnit -Name $name -Path $parent
+        }
+    }
+}
+
+Add-LabOU $company @(
+    'Users', 'Computers', 'Groups',
+    'Service Accounts', 'Resources'
+)
+Add-LabOU "OU=Users,$company" @(
+    'Administrators', 'IT Staff', 'Management',
+    'Finance', 'HR', 'Sales', 'General Staff'
+)
+Add-LabOU "OU=Computers,$company" @(
+    'Servers', 'Workstations', 'Laptops'
+)
+Add-LabOU "OU=Groups,$company" 'Security Groups'</code></pre>
+<p>After each pass I refreshed the console and checked the parent of each new branch. An OU named Finance is only useful here if it sits under Users.</p>
+<figure><a href="/images/writeups/ad-lab-part2/14.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/14.png" alt="The seven OUs under Secora Corp → Users." width="747" height="502" loading="lazy"></a><figcaption>The seven OUs under Secora Corp → Users. <a href="/images/writeups/ad-lab-part2/14.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
+<details class="evidence"><summary>Compare the PowerShell output with the directory</summary><figure><a href="/images/writeups/ad-lab-part2/11.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/11.png" alt="Creating the five primary OUs." width="790" height="790" loading="lazy"></a><figcaption>Creating the five primary OUs. <a href="/images/writeups/ad-lab-part2/11.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/ad-lab-part2/12.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/12.png" alt="The five branches in the management console." width="581" height="403" loading="lazy"></a><figcaption>The five branches in the management console. <a href="/images/writeups/ad-lab-part2/12.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/ad-lab-part2/13.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/13.png" alt="Creating the user OUs in PowerShell." width="795" height="723" loading="lazy"></a><figcaption>Creating the user OUs in PowerShell. <a href="/images/writeups/ad-lab-part2/13.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/ad-lab-part2/15.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/15.png" alt="Creating the computer OUs." width="961" height="727" loading="lazy"></a><figcaption>Creating the computer OUs. <a href="/images/writeups/ad-lab-part2/15.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/ad-lab-part2/16.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/16.png" alt="Laptops, Servers and Workstations under Computers." width="747" height="502" loading="lazy"></a><figcaption>Laptops, Servers and Workstations under Computers. <a href="/images/writeups/ad-lab-part2/16.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure></details></section>
+<section id="tiers"><h2>Three levels of administration</h2>
+<p>I separated administrative identities by the systems they were intended to manage. That gave me a way to compare a domain administrator, a server operator and a help desk account in the same directory.</p>
+<dl class="mapping"><dt>Tier 0</dt><dd>Domain and forest administration</dd><dt>Tier 1</dt><dd>Servers and infrastructure</dd><dt>Tier 2</dt><dd>Workstations and user support</dd></dl>
+<p>The tier names describe the design. To confirm isolation I’d also need to test delegated rights and sign-in restrictions. Creating groups with those names alone doesn’t enforce those boundaries.</p></section>
+<section id="groups"><h2>Building the groups first</h2>
+<p>Before creating users, I created 13 global security groups under <strong>Groups → Security Groups</strong>. I organized them around three different decisions.</p>
+<p><strong>Who administers the environment?</strong> I created <code>Tier0-Admins</code>, <code>Tier1-Admins</code> and <code>Tier2-Admins</code>.</p>
+<figure><a href="/images/writeups/ad-lab-part2/19.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/19.png" alt="Tier2-Admins is a global security group for workstation and user administration." width="751" height="661" loading="lazy"></a><figcaption>Tier2-Admins is a global security group for workstation and user administration. <a href="/images/writeups/ad-lab-part2/19.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
+<p><strong>Where does each employee work?</strong> I created groups for Finance, HR, Sales, IT, Management and General Staff. That let me distinguish a departmental membership from an administrative role.</p>
+<p><strong>Which resources will people need?</strong> I created separate read-only and read/write groups for the company share, plus groups for Finance and HR resources. Linking those groups to folder permissions was a later step.</p>
+<figure><a href="/images/writeups/ad-lab-part2/21.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/21.png" alt="The four resource groups alongside the department and tier groups." width="1400" height="576" loading="lazy"></a><figcaption>The four resource groups alongside the department and tier groups. <a href="/images/writeups/ad-lab-part2/21.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
+<details class="evidence"><summary>What happened when I reran the Groups step?</summary><figure><a href="/images/writeups/ad-lab-part2/18.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/18.png" alt="PowerShell reported that Groups already existed. The three admin groups were created afterward." width="1048" height="772" loading="lazy"></a><figcaption>PowerShell reported that Groups already existed. The three admin groups were created afterward. <a href="/images/writeups/ad-lab-part2/18.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure></details>
+<p>One useful failure showed up in the console. My second script tried to recreate the Groups OU from the first pass. The later commands still ran. That’s why I check for an existing OU in the example above and verify the resulting objects separately.</p></section>
+<section id="accounts"><h2>Five privileged accounts, six employees</h2>
+<p>I created two Tier 0 accounts, <code>secora-admin</code> and <code>secora-ea</code>. Both were in Domain Admins. Only the second was also in Enterprise Admins.</p>
+<p>I placed <code>secora-server-admin</code> and <code>secora-it-lead</code> in the IT Staff OU. Both joined Tier1-Admins, IT-Users and the built-in Server Operators group. That last membership deserves a closer look because of the privileges it carries on domain controllers. I’d review it before treating the tiers as isolated.</p>
+<p>The fifth account, <code>secora-helpdesk</code>, joined IT-Users and Tier2-Admins. I then added one fictional employee per department and compared the direct memberships.</p>
+<table><caption>Employee accounts in the final directory</caption><thead><tr><th>Employee</th><th>OU</th><th>Group</th></tr></thead><tbody>
+<tr><td>John Smith</td><td>Management</td><td>Management-Users</td></tr><tr><td>Sarah Johnson</td><td>Finance</td><td>Finance-Users</td></tr><tr><td>Mike Davis</td><td>IT Staff</td><td>IT-Users</td></tr><tr><td>Lisa Wilson</td><td>HR</td><td>HR-Users</td></tr><tr><td>Tom Brown</td><td>Sales</td><td>Sales-Users</td></tr><tr><td>Amy Taylor</td><td>General Staff</td><td>General-Staff</td></tr>
+</tbody></table></section>
+<section id="verification"><h2>Checking the result</h2>
+<p>I queried the directory and checked the account names, OU paths and direct group memberships against my plan. Here’s a compact version of that check, scoped to the lab accounts.</p>
+<pre><code>Get-ADUser -SearchBase $company -Filter * -Properties MemberOf |
+    Select-Object SamAccountName, DistinguishedName, @{
+        Name = 'Groups'
+        Expression = {
+            ($_.MemberOf | ForEach-Object {
+                (Get-ADGroup -Identity $_).Name
+            }) -join ', '
+        }
+    } | Format-List</code></pre>
+<figure><a href="/images/writeups/ad-lab-part2/26.png" target="_blank" rel="noopener"><img src="/images/writeups/ad-lab-part2/26.png" alt="The original account check, with the six employees outlined in red." width="1400" height="222" loading="lazy"></a><figcaption>The original account check, with the six employees outlined in red. <a href="/images/writeups/ad-lab-part2/26.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
+<p>Mike and the help desk account both appeared under IT Staff and both belonged to IT-Users. Only the help desk account appeared in Tier2-Admins. That extra membership was the difference I wanted to see.</p>
+<p>The output also showed a blank <code>Department</code> column. I could infer each employee’s department from the OU and group, but an application reading that attribute would get an empty value. That’s a separate check I’d add before using this directory for provisioning.</p>
+<p>My next steps were to test Group Policy and shared-folder permissions with the Windows client. Those would show what the accounts could actually do.</p>
+<div class="links"><a class="textlink" href="/writeups/ad-lab-part1/">← Part 1 · Domain setup</a><a class="textlink" href="/writeups/">All lab notes →</a></div></section>
+</article></div></main>
+<footer class="wrap"><div class="bottom"><span>© 2026 Bat Otgonbayar · Denver, CO</span><a href="#start">Back to top ↑</a></div></footer>
+<canvas id="tide" aria-hidden="true"></canvas>
+</body></html>

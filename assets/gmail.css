@@ -1,0 +1,17 @@
+body .reading-head h1{font-size:clamp(38px,6vw,76px);max-width:21ch;text-wrap:balance}
+.cf-layout article a{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.cf-layout figure{margin:24px 0}
+.cf-layout figure img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
+.cf-layout figcaption,.flow-path small{font:500 13px/1.6 var(--mono);color:var(--quiet)}
+.cf-layout figcaption{margin-top:9px}
+.cf-layout figcaption a{white-space:nowrap}
+.evidence{border-block:1px solid var(--line);margin:24px 0}
+.evidence summary{cursor:pointer;padding:14px 0;color:var(--blue);font-size:16px}
+.flow-path,.mapping{margin:24px 0;padding:18px;border:1px solid var(--line);border-radius:7px;background:#101e32}
+.flow-path{display:flex;justify-content:space-around;list-style:none;align-items:center}
+.flow-path small{display:block}
+.flow-path li+li{border-left:1px solid var(--line);padding-left:6%}
+.mapping{display:grid;grid-template-columns:32% 1fr;gap:12px;font:500 15px/1.6 var(--mono)}
+.mapping dt{color:var(--blue)}
+.mapping dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:560px){.flow-path,.mapping{padding:12px;font-size:14px}.flow-path small{font-size:10px}.flow-path li+li{padding-left:3%}.mapping{grid-template-columns:1fr;gap:4px}.mapping dd+dt{margin-top:8px}}

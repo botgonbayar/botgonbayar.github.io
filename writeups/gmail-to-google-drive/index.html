@@ -1,0 +1,74 @@
+<!doctype html>
+<html data-theme="dark" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saving Gmail attachments to Google Drive | Bat Otgonbayar</title>
+<meta name="description" content="How I used Power Automate to save Gmail attachments to a compliance folder in Google Drive and verify the flow.">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/assets/gmail.css">
+<link rel="icon" href="/assets/bat.svg">
+<script src="/assets/theme.js?v=deep"></script>
+    <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/cyberfeed.css">
+<script src="/assets/reader.js" defer></script>
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <link rel="stylesheet" href="/assets/notebook.css" />
+    <link rel="stylesheet" href="/assets/tide.css?v=2">
+  <script defer src="/assets/tide.js?v=3"></script>
+</head>
+<body id="start">
+<div class="cf-progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+<a class="mark" href="/" aria-label="Bat Otgonbayar home">./bɑːt</a>
+<nav aria-label="Primary">
+<a href="/#work">Projects</a><a aria-current="location" href="/writeups/">Lab notes</a><a href="/about/">About</a><a class="email" href="mailto:batotgonbayar@proton.me">Email me ↗</a>
+      </nav></header>
+<main class="wrap interior" id="main">
+<div class="reading-head">
+
+<div class="eyebrow note-credit"><img src="/assets/portraits/reader-night.webp" alt="" width="42" height="42"><span>Bat Otgonbayar / Build · 10 Jul 2025</span></div>
+<h1>Saving Gmail attachments to <span class="accent">Google Drive.</span></h1>
+<p>I built a Power Automate flow that files each incoming attachment in a Google Drive folder. A compliance report keeps its original filename, and I can check the run that put it there.</p>
+<div class="links"><a class="textlink" href="/writeups/">← Lab notes</a></div>
+</div>
+<div class="cf-layout">
+<aside class="toc" aria-label="Chapters"><div class="eyebrow">In this writeup</div><a href="#workflow">01 / The workflow</a><a href="#gmail">02 / Gmail trigger</a><a href="#drive">03 / Google Drive action</a><a href="#test">04 / Testing the flow</a><a href="#history">05 / Run history</a><a href="#issues">06 / Troubleshooting</a></aside>
+<details class="toc-mobile"><summary>In this writeup</summary><a href="#workflow">01 / The workflow</a><a href="#gmail">02 / Gmail trigger</a><a href="#drive">03 / Google Drive action</a><a href="#test">04 / Testing the flow</a><a href="#history">05 / Run history</a><a href="#issues">06 / Troubleshooting</a></details>
+<article>
+<section id="workflow"><h2>From inbox to folder</h2>
+<p>An auditor emails a report. Someone has to download the attachment, find the right folder and upload it again. I wanted to see how much of that routine I could hand off to Power Automate.</p>
+<p>I used a Gmail account, a Google Drive account and an automated cloud flow in Microsoft Power Automate. In Drive, I created a folder called <strong>Compliance Documentation</strong>.</p>
+<ol class="flow-path"><li>Gmail<small>New email</small></li><li>For each<small>Attachment</small></li><li>Google Drive<small>Create file</small></li></ol>
+<p>This example uses one destination folder. For a shared mailbox, I’d narrow the flow to the expected senders and file types before using it with real documents.</p></section>
+<section id="gmail"><h2>Start with a Gmail trigger</h2>
+<p>In <a href="https://powerautomate.microsoft.com/">Power Automate ↗</a>, I selected <strong>Create → Automated cloud flow</strong> and named the flow “Gmail Attachments to Google Drive.” I searched for Gmail, selected <strong>When a new email arrives</strong> and clicked <strong>Create</strong>.</p>
+<figure><a href="/images/writeups/gmail/02.png" target="_blank" rel="noopener"><img loading="lazy" src="/images/writeups/gmail/02.png" width="1108" height="710" alt="The Gmail trigger for the automated cloud flow."></a><figcaption>The Gmail trigger for the automated cloud flow. <a href="/images/writeups/gmail/02.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
+<p>I signed in to the Gmail account that would receive the reports and reviewed the permissions Microsoft Power Platform requested. I then selected the plus button below the trigger to add an action.</p>
+<details class="evidence"><summary>View the setup screens</summary><figure><a href="/images/writeups/gmail/01.png" target="_blank" rel="noopener"><img loading="lazy" src="/images/writeups/gmail/01.png" width="1400" height="317" alt="Starting a blank automated cloud flow."></a><figcaption>Starting a blank automated cloud flow. <a href="/images/writeups/gmail/01.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/gmail/07.png" target="_blank" rel="noopener"><img loading="lazy" src="/images/writeups/gmail/07.png" width="658" height="328" alt="Adding a step below the Gmail trigger."></a><figcaption>Adding a step below the Gmail trigger. <a href="/images/writeups/gmail/07.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure></details></section>
+<section id="drive"><h2>Map the attachment to a file</h2>
+<p>I searched for <strong>Google Drive</strong>, chose <strong>Create file</strong> and connected the account that owns the destination folder.</p>
+<dl class="mapping"><dt>Folder path</dt><dd>/Compliance Documentation</dd><dt>File name</dt><dd>Attachments Name</dd><dt>File content</dt><dd>Attachments Content</dd></dl>
+<p>For <strong>File name</strong>, I clicked the lightning bolt to open dynamic content, expanded the Gmail trigger with <strong>See more</strong> and picked <strong>Attachments Name</strong>. I repeated that process for the attachment content. The email body would give me the message text instead of the attached document.</p>
+<figure><a href="/images/writeups/gmail/08.png" target="_blank" rel="noopener"><img loading="lazy" src="/images/writeups/gmail/08.png" width="762" height="532" alt="Selecting Create file under Google Drive."></a><figcaption>Selecting Create file under Google Drive. <a href="/images/writeups/gmail/08.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
+<p>The loop matters when a message carries several attachments. Each pass pairs one filename with the contents of that same attachment.</p>
+<section id="test"><h2>Test with an actual email</h2>
+<p>I saved the flow and opened <strong>Flow checker</strong>. It reported zero errors and zero warnings. That told me the configuration passed the check. I still needed to see what happened when a message arrived.</p>
+<details class="evidence"><summary>View the save and test controls</summary><figure><a href="/images/writeups/gmail/12.png" target="_blank" rel="noopener"><img loading="lazy" src="/images/writeups/gmail/12.png" width="1117" height="876" alt="Saving the completed flow."></a><figcaption>Saving the completed flow. <a href="/images/writeups/gmail/12.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/gmail/13.png" target="_blank" rel="noopener"><img loading="lazy" src="/images/writeups/gmail/13.png" width="1400" height="638" alt="Opening Flow checker."></a><figcaption>Opening Flow checker. <a href="/images/writeups/gmail/13.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/gmail/14.png" target="_blank" rel="noopener"><img loading="lazy" src="/images/writeups/gmail/14.png" width="766" height="487" alt="Zero errors and zero warnings."></a><figcaption>Zero errors and zero warnings. <a href="/images/writeups/gmail/14.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure><figure><a href="/images/writeups/gmail/15.png" target="_blank" rel="noopener"><img loading="lazy" src="/images/writeups/gmail/15.png" width="742" height="212" alt="Starting a manual test."></a><figcaption>Starting a manual test. <a href="/images/writeups/gmail/15.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure></details>
+<p>I selected <strong>Test</strong> and sent a message with a sample compliance document to the connected Gmail inbox. The run showed green checks for the trigger and the loop.</p>
+<figure><a href="/images/writeups/gmail/17.png" target="_blank" rel="noopener"><img loading="lazy" src="/images/writeups/gmail/17.png" width="1400" height="569" alt="The test run completed successfully."></a><figcaption>The test run completed successfully. <a href="/images/writeups/gmail/17.png" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
+<p>For an end-to-end check, open the destination folder, compare the filename with the original and open the saved file. A second test with two attachments checks whether the loop handles both files.</p></section>
+<section id="history"><h2>Find the run again</h2>
+<p>Under <strong>My flows</strong>, I opened the flow and checked its 28-day run history. The test appeared with a <strong>Succeeded</strong> status. If a report goes missing, I’d start with the time the email arrived and look for the corresponding run.</p>
+<dl class="mapping"><dt>Started</dt><dd>Jul 10, 6:57 AM</dd><dt>Duration</dt><dd>84 ms</dd><dt>Status</dt><dd>Succeeded</dd></dl></section>
+<section id="issues"><h2>What I’d check first</h2>
+<p><strong>No run appeared.</strong> Confirm the message reached the connected Gmail account. Check the trigger filters and the Gmail connection.</p>
+<p><strong>The run failed.</strong> Open the failed step. Check the Drive connection, folder access and attachment size. For temporary failures, review the retry settings.</p>
+<p><strong>Several files share a name.</strong> Add a timestamp or message identifier to the filename if the team needs to distinguish repeated submissions.</p>
+<p>The same pattern could collect vendor invoices, incident reports or help desk logs. For a larger rollout, I’d route documents by type, validate file sizes and notify the team when a critical report fails to arrive.</p>
+<div class="links"><a class="textlink" href="/writeups/">← Lab notes</a></div></section>
+</article></div></main>
+<footer class="wrap"><div class="bottom"><span>© 2026 Bat Otgonbayar · Denver, CO</span><a href="#start">Back to top ↑</a></div></footer>
+<canvas id="tide" aria-hidden="true"></canvas>
+</body></html>

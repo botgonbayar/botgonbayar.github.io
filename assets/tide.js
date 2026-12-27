@@ -147,7 +147,7 @@ function banks(){
  lookAt=-20;pointerX=pointerY=-500;
 }
 function noticePointer(e){
- if(paused||e.pointerType==='touch'||e.target.closest('button,a,dialog,#soundings'))return;
+ if(paused||e.pointerType==='touch'||e.target.closest('button,a,dialog'))return;
  const x=e.clientX,y=e.clientY;
  if(Math.hypot(x-pointerX,y-pointerY)<6)return;
  pointerX=x;pointerY=y;
@@ -225,7 +225,7 @@ function measure(){
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),range=document.createRange();
   while(walker.nextNode()){
    const n=walker.currentNode;
-   if(!n.textContent.trim()||n.parentElement.closest('script,style,svg,dialog,#soundings'))continue;
+   if(!n.textContent.trim()||n.parentElement.closest('script,style,svg,dialog'))continue;
    range.selectNodeContents(n);
    for(const b of range.getClientRects())if(b.width&&b.bottom>-45&&b.top<H+45)mask.push(b)
   }
@@ -366,9 +366,10 @@ function frame(now){
 function reset(){
  cancelAnimationFrame(raf);last=0;draw();
  if(!paused&&!document.hidden)raf=requestAnimationFrame(frame);
+ if(!btn)return;
  btn.textContent=paused?'Play':'Pause';btn.setAttribute('aria-label',btn.textContent+' jellyfish animation');
 }
-btn.onclick=()=>{paused=!paused;reset()};
+if(btn)btn.onclick=()=>{paused=!paused;reset()};
 addEventListener('pointermove',e=>{mouse=2*e.clientX/W-1},{passive:true});
 addEventListener('resize',()=>{resize();reset()});
 addEventListener('scroll',()=>{dirty=true;if(paused)draw()},{passive:true});

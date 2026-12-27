@@ -225,3 +225,7 @@
   --day: url("crew/cyberfeed.webp");
   --night: url("crew/cyberfeed-night.webp");
 }
+
+.series-links {display:flex;flex-wrap:wrap;gap:0 26px;margin-top:12px}
+.series-links .textlink {margin:0;padding:10px 0}
+@media(max-width:560px){.series-links {align-items:flex-start;flex-direction:column}}

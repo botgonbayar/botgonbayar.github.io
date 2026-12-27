@@ -12,6 +12,7 @@
 <script src="/assets/theme.js?v=deep"></script>
     <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/cyberfeed.css">
+<script defer src="/assets/return.js?v=secora2"></script>
 <script src="/assets/reader.js" defer></script>
   <link rel="stylesheet" href="/assets/theme.css" />
   <link rel="stylesheet" href="/assets/notebook.css" />
@@ -33,7 +34,7 @@
 <div class="eyebrow note-credit"><img src="/assets/portraits/directory.webp" width="42" height="42" alt=""><span>Bat Otgonbayar / Secora · Part 2 · 22&nbsp;Jul&nbsp;2025</span></div>
 <h1>Organizing Secora’s <span class="accent">users and groups.</span></h1>
 <p>Mike works in IT. So does the help desk team. Should their accounts have the same access? I used a fictional company to work through that question in Active Directory, then checked the answers in PowerShell.</p>
-<div class="links"><a class="textlink" href="/writeups/ad-lab-part1/">← Part 1 · Domain setup</a><a class="textlink" href="/writeups/">Lab notes</a></div>
+<div class="links"><a class="textlink" href="/writeups/ad-lab-part1/">← Part 1 · Domain setup</a><a class="textlink" data-back="directory" href="/writeups/">Lab notes</a></div>
 </div>
 <div class="cf-layout">
 <aside class="toc" aria-label="Chapters"><div class="eyebrow">In this writeup</div><a href="#design">01 / Directory design</a><a href="#structure">02 / Building the OUs</a><a href="#tiers">03 / Admin tiers</a><a href="#groups">04 / Security groups</a><a href="#accounts">05 / User accounts</a><a href="#verification">06 / Verification</a></aside>
@@ -129,7 +130,7 @@ Add-LabOU "OU=Groups,$company" 'Security Groups'</code></pre>
 <p>Mike and the help desk account both appeared under IT Staff and both belonged to IT-Users. Only the help desk account appeared in Tier2-Admins. That extra membership was the difference I wanted to see.</p>
 <p>The output also showed a blank <code>Department</code> column. I could infer each employee’s department from the OU and group, but an application reading that attribute would get an empty value. That’s a separate check I’d add before using this directory for provisioning.</p>
 <p>My next steps were to test Group Policy and shared-folder permissions with the Windows client. Those would show what the accounts could actually do.</p>
-<div class="links"><a class="textlink" href="/writeups/ad-lab-part1/">← Part 1 · Domain setup</a><a class="textlink" href="/writeups/">All lab notes →</a></div></section>
+<div class="links"><a class="textlink" href="/writeups/ad-lab-part1/">← Part 1 · Domain setup</a><a class="textlink" data-back="directory" href="/writeups/">All lab notes →</a></div></section>
 </article></div></main>
 <footer class="wrap"><div class="bottom"><span>© 2026 Bat Otgonbayar · Denver, CO</span><a href="#start">Back to top ↑</a></div></footer>
 <canvas id="tide" aria-hidden="true"></canvas>

@@ -4,6 +4,11 @@
  const label=from==='projects'?'Projects':'About';
  const back=document.querySelector('[data-back]');
  const project=back.dataset.back;
+ if(project==='directory'){
+   for(const link of document.querySelectorAll('a[href="/writeups/ad-lab-part1/"],a[href="/writeups/ad-lab-part2/"]')){
+     link.search='?from='+from;
+   }
+ }
  const target=from==='projects'?'/#'+project:'/about/';
  for(const link of document.querySelectorAll('[data-back]')){
    link.href=target;

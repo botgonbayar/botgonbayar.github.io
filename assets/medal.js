@@ -33,7 +33,6 @@
   button.addEventListener('click', () => panel.hidden ? celebrate() : close());
   panel.querySelector('button').addEventListener('click', () => { close(); button.focus(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  document.querySelector('#themeToggle').addEventListener('click', close);
   reduced.addEventListener('change', close);
 
   // Keep the rendered snapshot if the new file is incomplete or unavailable.

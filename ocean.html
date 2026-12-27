@@ -1,0 +1,18 @@
+<!doctype html><html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moon jellies · Fieldbook</title>
+<link rel="icon" href="assets/bat.svg"><link rel="stylesheet" href="assets/type.css">
+<style>
+body{margin:0;background:#040919;color:#c6edff;font:500 12px Plex,monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+footer{position:fixed;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;padding:44px 3vw 22px;background:linear-gradient(transparent,#030916ea)}
+nav{display:flex;gap:14px;align-items:center}
+a,button{color:inherit;font:inherit;text-decoration:none;padding:10px 2px;background:none;border:none;cursor:pointer}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#50e8ff;box-shadow:0 0 12px #48ceff;margin-right:8px}
+@media(max-width:600px){footer{font-size:11px;padding:40px 14px 12px}nav{gap:10px}footer span{display:none}}
+</style></head>
+<body data-ocean><canvas id="tide" aria-label="Animated ASCII moon jellyfish in a drifting current"></canvas>
+<footer><div><i></i>MOON JELLIES <span> &nbsp; / &nbsp; AURELIA AURITA</span></div>
+<nav><button id="flow">Pause</button><a href="index.html">Fieldbook ↗</a></nav></footer>
+<script src="assets/tide.js"></script></body></html>

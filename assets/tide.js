@@ -116,7 +116,7 @@ function jelly(u,v,scale,phase,tilt,scheme,alpha){
 let seed=4321;
 const rand=()=>((seed=seed*16807%2147483647)/2147483647);
 const motes=Array.from({length:360},()=>[rand(),rand(),rand(),rand()]);
-let depth=0,pointerX=-500,pointerY=-500;
+let depth=0;
 function water(){
  const fade=1-depth*.78;
  const sky=ctx.createLinearGradient(0,0,0,H);
@@ -138,55 +138,11 @@ function water(){
 
 }
 // Stay in the free water outside the actual reading column on wide displays.
-let bank=0,lookAt=-20,goalX=0,goalY=0,lastMotion=-1,face=1,previousX=0,previousSide=0;
+let bank=0;
 
-const clamp=(x,a,b)=>max(a,min(b,x));
 function banks(){
  const bounds=document.querySelector('main')?.getBoundingClientRect();
  bank=bounds?max(0,min(bounds.left,W-bounds.right)):0;
- lookAt=-20;pointerX=pointerY=-500;
-}
-function noticePointer(e){
- if(paused||e.pointerType==='touch'||e.target.closest('button,a,dialog'))return;
- const x=e.clientX,y=e.clientY;
- if(Math.hypot(x-pointerX,y-pointerY)<6)return;
- pointerX=x;pointerY=y;
- if(clock-lastMotion<.065)return;
- lastMotion=clock;
-}
-function swimPath(unit){
- const wide=bank>=unit*44, pad=unit*18;
- const cycle=clock+4,pass=floor(cycle/17),u=mod(cycle,17)/17;
- const side=pass%2?1:-1;
- let x,y;
- if(wide){
-  // Swim out of frame and enter from the opposite side, never crossing the text.
-  const gate=smooth(0,.18,u)*(1-smooth(.82,1,u));
-  const lane=pad+(bank-2*pad)*(.49-.36*cos(TAU*u)+.14*sin(4*PI*u+pass));
-  const inset=-pad+(lane+pad)*gate;
-  x=side<0?inset:W-inset;
-  y=H*(.47+.25*sin(TAU*u+pass*2.1)+.08*sin(4*PI*u+.6));
- }else{
-  x=W*(.5+(art?.32:small?.315:.46)*cos(clock*.23+(art?.75:small?0:PI)));
-  y=H*((small&&!art?.61:.46)+.19*sin(clock*.42+.75)+.075*sin(clock*.81));
- }
- const low=wide?(side<0?pad:W-bank+pad):pad;
- const high=wide?(side<0?bank-pad:W-pad):W-pad;
- const curious=clock-lookAt;
- if(curious>8&&clock-lastMotion<.36&&(!wide||(u>.14&&u<.61))&&
-    pointerX>=low-pad&&pointerX<=high+pad&&pointerY>0&&pointerY<H){
-  lookAt=clock;
-  goalX=clamp(pointerX+(pointerX>x?-1:1)*unit*21,low,high);
-  goalY=clamp(pointerY+unit*6,unit*19,H-unit*27)
- }
- const age=clock-lookAt,interest=smooth(0,1.65,age)*(1-smooth(2.45,4.2,age));
- x+=(goalX-x)*interest;y+=(goalY-y)*interest;
- y+=unit*(2.3*sin(clock*1.8)+1.4*cos(clock*.76));
- if(wide&&previousSide!==side)face=-side;
- else if(interest>.88)face=pointerX>x?1:-1;
- else if(abs(x-previousX)>.32)face=x>previousX?1:-1;
- previousSide=side;previousX=x;
- return {x,y,interest}
 }
 function bloom(R){
  const margin=max(.055,(W-1140)/W*.25), drift=clock*.124;
@@ -261,70 +217,6 @@ function plankton(){
   cell(x,y,.2,pulse>.87?'+':'·',col,.19+.78*pulse)
  }
 }
-// Tiny pixel diver. Independent fins, wings, air bubbles and blinking mask.
-const suit=[
- '..vv........vv..',
- '..vpv......vpv..',
- '..vppvvvvvvppv..',
- '..vpllllllllpl..',
- '...lllbbbblll...',
- '..lyyyyyyyyyyl..',
- '..ycccccbycccy..',
- '..ycwwccbycwwy..',
- '..ycwkccbyckwy..',
- '..ycttttbyttty..',
- '...yyyyyyyyyy...',
- '....bbbsSbbb....',
- '...lblbssblbl...',
- '...lbybbbbbyl...',
- '....byyyyyyb....',
- '.....bbbbbb.....'
-];
-const swatches={v:'#7963bd',p:'#ed95bb',l:'#ac99ff',b:'#302961',y:'#ffbc57',c:'#3ca3cb',w:'#efffff',k:'#11163d',t:'#267396',s:'#91a7d4',S:'#e1efff'};
-function diver(){
- const unit=small?2:art||bank>=600?4:W>1200?3:2;
- const {x,y,interest}=swimPath(unit);
- let opacity=art?1:.98;
- if(!art)for(const b of mask){
-  const gap=max(b.left-x,x-b.right,b.top-y,y-b.bottom);
-  opacity=min(opacity,.07+.91*smooth(0,unit*10,gap))
- }
- if(opacity<.1)return;
- glow(x,y,unit*22,'#53c7ff',.17*opacity);
- ctx.save();ctx.globalAlpha=opacity;
- ctx.translate(Math.round(x),Math.round(y));ctx.scale(unit*face,unit);
- ctx.rotate(.11*sin(clock*1.7)-interest*.22);
- function box(x,y,w,h,k){ctx.fillStyle=swatches[k];ctx.fillRect(x,y,w,h)}
- const beat=sin(clock*2.55+2*interest);
- for(const side of [-1,1]){
-  ctx.save();ctx.scale(side,1);
-  for(let j=0;j<10;j++){
-   const wave=side===1?interest*sin(clock*10)*j*.36:0;
-   const Y=Math.round(wave+3-j*.57+beat*j*.34+abs(j-6)*.5);
-   const length=7-floor(j*.42)-(j%4===2?2:0);
-   box(5+j,Y,1,length,'v');box(5+j,Y,1,1,'l')
-  }
-  const kick=Math.round(beat*side);
-  box(1,7,2,2+kick,'v');box(1,9+kick,4,1,'y');box(3,10+kick,3,1,'y');
-  ctx.restore()
- }
- box(-7,2,4,6,'s');box(-7,3,4,1,'y');
- box(-6,4,7,1,'k');box(-6,2,1,3,'k');
- suit.forEach((row,j)=>[...row].forEach((k,i)=>{
-  if(k!=='.')box(i-8,j-8,1,1,mod(clock,5.6)>5.38&&(k==='k'||k==='w')?'t':k)
- }));
- if(interest>.83){
-  box(9,-15,1,3,'y');box(9,-11,1,1,'y')
- }
- ctx.strokeStyle='#b8f8ff' ;ctx.lineWidth=.42;
- for(let i=0;i<5;i++){
-  const h=mod(clock*.24+i*.2,1);
-  ctx.globalAlpha=opacity*(1-h);
-  ctx.beginPath();ctx.arc(8+sin(h*12+i)*1.6,-1-24*h,.58+1.05*h,0,TAU);ctx.stroke()
- }
- ctx.restore()
-}
-
 function draw(){
  wind+=(mouse-wind)*.065;
  if(!art&&dirty)measure();
@@ -356,7 +248,6 @@ function draw(){
   grid[n]=null;
  }
  active.length=0;
- diver();
 }
 function frame(now){
  if(!last)last=now;
@@ -377,6 +268,5 @@ document.addEventListener('visibilitychange',reset);
 reduce.addEventListener('change',()=>{paused=reduce.matches;reset()});
 
 if(!art)new ResizeObserver(()=>{dirty=true;if(paused)draw()}).observe(document.body);
-addEventListener('pointermove',noticePointer,{passive:true});
 resize();reset();document.fonts.ready.then(()=>{dirty=true;reset()});
 })();
